@@ -24,6 +24,7 @@ import {
   type StatBlock,
 } from '../data/stats.ts';
 import { TALENT_IDS, type TalentId } from '../data/talents.ts';
+import { MINUTES_PAR_JOUR } from '../game/state.ts';
 import { LANGUES, traduire, type CleTexte, type Langue } from '../i18n/index.ts';
 import { LANGUE_PAR_DEFAUT } from '../i18n/preference.ts';
 import { DIRECTIONS } from '../world/characterIds.ts';
@@ -354,7 +355,13 @@ export function validerPartie(brut: unknown): Validation<SaveFile> {
           ),
         ],
       },
-      horloge: { minutes: entier(objet(document.horloge ?? {}, 'horloge').minutes ?? 0, 'horloge.minutes', 0, 1439) },
+      // 1440 is accepted and read as midnight: the game itself wrote it when it saved during the
+      // last half minute of a day, and refused the whole save afterwards.
+      horloge: {
+        minutes:
+          entier(objet(document.horloge ?? {}, 'horloge').minutes ?? 0, 'horloge.minutes', 0, MINUTES_PAR_JOUR) %
+          MINUTES_PAR_JOUR,
+      },
       prochainUid: entier(document.prochainUid ?? 1, 'prochainUid', 1, 1_000_000),
       combat,
       checksum: typeof document.checksum === 'string' ? document.checksum : '',

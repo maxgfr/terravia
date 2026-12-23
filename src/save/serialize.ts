@@ -11,7 +11,7 @@
  */
 
 import { pvMax, type CreatureInstance } from '../game/creature.ts';
-import { creerPartie, type CombatEnCours, type GameState } from '../game/state.ts';
+import { MINUTES_PAR_JOUR, creerPartie, type CombatEnCours, type GameState } from '../game/state.ts';
 import { SPECIES } from '../data/species.ts';
 import {
   FORMAT_CREATURE,
@@ -163,7 +163,8 @@ export function exporterPartie(state: GameState, maintenant: string): SaveFile {
       terradexCaptures: [...state.progression.terradexCaptures],
       regionsVisitees: [...state.progression.regionsVisitees],
     },
-    horloge: { minutes: Math.round(state.horloge.minutes) },
+    // 1439.5 rounds to 1440, a minute the clock never shows: the day starts again at 0.
+    horloge: { minutes: Math.round(state.horloge.minutes) % MINUTES_PAR_JOUR },
     prochainUid: state.prochainUid,
     combat: state.combat ? enregistrerCombat(state.combat) : null,
   }) as SaveFile;

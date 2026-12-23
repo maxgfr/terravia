@@ -510,3 +510,20 @@ describe('sac et achats', () => {
     expect(quantite(state, 'potion')).toBe(2);
   });
 });
+
+describe('the game never writes a save it then refuses', () => {
+  it('loads a game saved during the last half minute of a day', () => {
+    const state = partieAvancee();
+    state.horloge.minutes = 1439.7;
+    const loaded = chargerDepuisTexte(JSON.stringify(exporterPartie(state, HORODATAGE)));
+    expect(loaded.ok ? null : rendu(loaded.raison, 'en')).toBeNull();
+    if (loaded.ok) expect(loaded.valeur.state.horloge.minutes).toBe(0);
+  });
+
+  it('loads the saves already written with minute 1440', () => {
+    const document = { ...exporterPartie(partieAvancee(), HORODATAGE), horloge: { minutes: 1440 } };
+    const loaded = chargerDepuisTexte(JSON.stringify(signer(document)));
+    expect(loaded.ok ? null : rendu(loaded.raison, 'en')).toBeNull();
+    if (loaded.ok) expect(loaded.valeur.state.horloge.minutes).toBe(0);
+  });
+});

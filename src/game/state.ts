@@ -96,7 +96,7 @@ export interface GameState {
   combat: CombatEnCours | null;
 }
 
-const MINUTES_PAR_JOUR = 24 * 60;
+export const MINUTES_PAR_JOUR = 24 * 60;
 /** Une seconde réelle vaut deux minutes de jeu : un cycle complet dure douze minutes. */
 export const MINUTES_PAR_SECONDE = 2;
 
