@@ -40,6 +40,17 @@ const TOUCHES: Record<string, ActionJeu> = {
   // l'intercepter enfermait le focus dans la page — on ne pouvait plus en sortir.
 };
 
+/**
+ * The action of a key.
+ *
+ * Moving is a matter of place, so it reads the physical key: WASD and ZQSD are the same four.
+ * The menu is a matter of letter: on an AZERTY keyboard M is not where a QWERTY one has it, and
+ * the key the help names did nothing.
+ */
+function actionOf(event: KeyboardEvent): ActionJeu | undefined {
+  return event.key?.toLowerCase() === 'm' ? 'menu' : TOUCHES[event.code];
+}
+
 /** Position dans le repère virtuel du jeu, celui dans lequel les scènes dessinent. */
 export interface Point {
   readonly x: number;
@@ -107,7 +118,7 @@ export function creerEntrees(hote: HTMLElement, cible?: CiblePointeur): Entrees 
     // mappés : sans ce filtre, Cmd+S, Cmd+D et Ctrl+A étaient purement et simplement
     // annulés dans la page.
     if (evenement.ctrlKey || evenement.metaKey || evenement.altKey) return;
-    const action = TOUCHES[evenement.code];
+    const action = actionOf(evenement);
     if (!action) return;
     // Les flèches et l'espace font défiler la page : dans un jeu, jamais.
     evenement.preventDefault();
@@ -117,7 +128,7 @@ export function creerEntrees(hote: HTMLElement, cible?: CiblePointeur): Entrees 
   };
 
   const surRelache = (evenement: KeyboardEvent): void => {
-    const action = TOUCHES[evenement.code];
+    const action = actionOf(evenement);
     if (!action) return;
     evenement.preventDefault();
     desactiver(action);
