@@ -126,6 +126,9 @@ export class Jeu {
   // ── Changement de partie ───────────────────────────────────────────────────
 
   chargerPartie(state: GameState): void {
+    // The language on screen belongs to the player, not to the save: chosen on the title
+    // screen, it was undone by the one the game had been saved in.
+    state.langue = this.langue;
     this.state = state;
     this.monde = creerMonde(state.seedText);
     this.dialogue.vider();

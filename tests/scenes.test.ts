@@ -4018,5 +4018,19 @@ describe('rules a player can run into', () => {
     await banc.agir('valider', 1);
     expect(answer).toBe(2);
   });
+
+  it('keeps the language chosen on the title screen when a game is continued', async () => {
+    const saved = benchWith([{ species: 'folianz', level: 20 }]);
+    expect(saved.jeu.langue).toBe('en');
+    expect(saved.jeu.sauvegarderLocalement()).toBe(true);
+
+    const banc = creerBanc('en');
+    banc.jeu.pousser(new SceneTitre('brume-3f7a'));
+    banc.jeu.basculerLangue();
+    expect(banc.jeu.langue).toBe('fr');
+    await banc.agir('valider', 2); // Continue
+    expect(banc.jeu.sommet?.nom).toBe('overworld');
+    expect(banc.jeu.langue).toBe('fr');
+  });
   // <next>
 });
