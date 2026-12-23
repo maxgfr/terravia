@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -8,34 +8,51 @@
     />
     <!-- Aligné sur --bg : la barre d'outils de Chrome mobile affichait une couture. -->
     <meta name="theme-color" content="#0b0f14" />
-    <!-- La langue par défaut du jeu est l'anglais ; `main.ts` corrige `lang` et cette
-         description reste celle que liront les moteurs de recherche. -->
-    <meta
-      name="description"
-      content="Terravia — a creature-collecting RPG in a procedurally generated world. Runs in your browser: no server, no account, no install."
-    />
-    <title>Terravia</title>
+    <!-- The game opens in English, whatever the browser asks for: `main.ts` changes `lang` for
+         who chose French. -->
+    <title>Terravia: a creature-collecting RPG in your browser</title>
+    <meta name="description" content="Catch and train 40 original creatures, beat the arena champions and explore a world built from a seed. Free, on computer or phone, with nothing to install." />
+    <link rel="canonical" href="https://terravia.maxgfr.fr/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Terravia" />
+    <meta property="og:title" content="Terravia: a creature-collecting RPG in your browser" />
+    <meta property="og:description" content="Catch and train 40 original creatures, beat the arena champions and explore a world built from a seed. Free, on computer or phone, with nothing to install." />
+    <meta property="og:url" content="https://terravia.maxgfr.fr/" />
+    <meta property="og:image" content="https://terravia.maxgfr.fr/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "Terravia",
+        "url": "https://terravia.maxgfr.fr/",
+        "description": "Catch and train 40 original creatures, beat the arena champions and explore a world built from a seed. Free, on computer or phone, with nothing to install.",
+        "image": "https://terravia.maxgfr.fr/og.png",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["en", "fr"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "sameAs": "https://github.com/maxgfr/terravia",
+        "author": {
+          "@type": "Person",
+          "name": "Maxime Golfier",
+          "url": "https://maxgfr.fr/"
+        }
+      }
+    </script>
 
     <link rel="icon" type="image/png" sizes="32x32" href="./icone-32.png" />
     <link rel="apple-touch-icon" href="./icone-180.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
 
-    <!-- Le jeu se partage par un lien : sans ces balises, l'aperçu était nu. -->
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Terravia" />
-    <meta
-      property="og:description"
-      content="A creature-collecting RPG in a procedurally generated world. The whole run fits in a seed."
-    />
-    <meta property="og:url" content="https://terravia.maxgfr.fr/" />
-    <meta property="og:image" content="https://terravia.maxgfr.fr/icone-512.png" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Terravia" />
-    <meta
-      name="twitter:description"
-      content="A creature-collecting RPG in a procedurally generated world. The whole run fits in a seed."
-    />
-    <meta name="twitter:image" content="https://terravia.maxgfr.fr/icone-512.png" />
     <style>
       :root {
         color-scheme: dark;
@@ -198,8 +215,15 @@
     <div id="app"><div id="scene"></div></div>
     <div id="boot">TERRAVIA</div>
     <noscript>
-      <div style="position: fixed; inset: 0; display: grid; place-items: center">
-        Terravia a besoin de JavaScript pour fonctionner.
+      <div style="position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg)">
+        <div>
+          <h1>Terravia, a creature-collecting RPG in your browser</h1>
+          <p>
+            Catch and train 40 original creatures, beat the arena champions and explore a world built
+            from a seed. The game needs JavaScript.
+          </p>
+          <p><a href="about/" style="color: inherit">How the game plays, in English and in French</a></p>
+        </div>
       </div>
     </noscript>
     <script type="module" src="/src/main.ts"></script>

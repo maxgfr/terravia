@@ -56,6 +56,10 @@ self.addEventListener('fetch', (evenement) => {
   // On ne s'occupe que de ce que l'on sert soi-même, et seulement en lecture.
   if (requete.method !== 'GET') return;
   if (!requete.url.startsWith(self.registration.scope)) return;
+  // The page that copies a save from the old address, the about pages and what search engines read are
+  // not the game: the network answers for them, and they never enter the offline copy.
+  const path = requete.url.slice(self.registration.scope.length);
+  if (/^(?:about\/|(?:move\.html|robots\.txt|sitemap\.xml|og\.png)(?:[?#]|$))/.test(path)) return;
 
   evenement.respondWith(
     fetch(requete)

@@ -91,8 +91,8 @@ async function demarrer(): Promise<void> {
   // chemin le plus court entre « j'ai reçu une sauvegarde » et « je joue ».
   installerDepotFichier((contenu) => traiterImport(jeu, contenu));
 
-  // La langue est connue : la page peut enfin l'annoncer. Elle était figée à « fr » dans
-  // index.html, alors que le jeu s'ouvre en anglais.
+  // The language is known: the page can say so. index.html says "en", the default language of
+  // the game, but the player may have chosen French.
   appliquerLangueAuDocument(jeu.langue, jeu.t('a11y.canvas'));
 
   const boucle = createLoop({
