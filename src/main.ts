@@ -87,6 +87,14 @@ async function demarrer(): Promise<void> {
   const jeu = new Jeu(peintre, entrees, creerPartie(seedProposee, langue), graineSession);
   jeu.pousser(new SceneTitre(seedProposee));
 
+  // Another tab went on with the game: this one goes back to the title, where Continue picks up
+  // the newer state, rather than writing its old one over it.
+  jeu.onTakenOver = () => {
+    jeu.remplacer(new SceneTitre(seedProposee));
+    jeu.dialogue.dire(jeu.t('sauvegarde.autreOnglet'));
+  };
+  window.addEventListener('storage', () => jeu.checkOtherTabs());
+
   // Un fichier déposé n'importe où sur la page est traité comme un import : c'est le
   // chemin le plus court entre « j'ai reçu une sauvegarde » et « je joue ».
   installerDepotFichier((contenu) => traiterImport(jeu, contenu));
@@ -129,6 +137,7 @@ async function demarrer(): Promise<void> {
     } else if (!enPanne) {
       // Revenir sur l'onglet ne relance pas un jeu qui s'est arrêté sur une erreur :
       // ce serait effacer le message et repartir dans la même exception.
+      jeu.checkOtherTabs();
       boucle.start();
     }
   });

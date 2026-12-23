@@ -4051,5 +4051,38 @@ describe('rules a player can run into', () => {
     await banc.agir('valider', 1);
     expect(lireSauvegardeLocale()).toBe(before);
   });
+
+  it('never writes an old state over the game another tab went on with', async () => {
+    benchWith([{ species: 'folianz', level: 20 }]).jeu.sauvegarderLocalement();
+    const open = async (): Promise<Banc> => {
+      const banc = creerBanc('en');
+      banc.jeu.pousser(new SceneTitre('brume-3f7a'));
+      await banc.agir('valider', 2); // Continue
+      expect(banc.jeu.sommet?.nom).toBe('overworld');
+      banc.jeu.dialogue.vider();
+      return banc;
+    };
+    const old = await open();
+    const recent = await open();
+    recent.jeu.state.joueur.pieces = 4242;
+    expect(recent.jeu.sauvegarderLocalement()).toBe(true);
+    const newer = lireSauvegardeLocale();
+
+    let told = 0;
+    old.jeu.onTakenOver = () => {
+      told += 1;
+      old.jeu.remplacer(new SceneTitre('brume-3f7a'));
+    };
+    expect(old.jeu.sauvegarderLocalement()).toBe(false);
+    for (let i = 0; i < 5; i++) old.trame();
+    expect(old.jeu.sommet?.nom).toBe('titre');
+    expect(told).toBe(1);
+    expect(lireSauvegardeLocale()).toBe(newer);
+
+    // The tab that has the game goes on saving, and the other one can pick it up again.
+    expect(recent.jeu.sauvegarderLocalement()).toBe(true);
+    await old.agir('valider', 2);
+    expect(old.jeu.state.joueur.pieces).toBe(4242);
+  });
   // <next>
 });

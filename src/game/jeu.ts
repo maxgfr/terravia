@@ -21,10 +21,15 @@ import type { Peintre } from '../ui/draw.ts';
 import { creerMonde, type World } from '../world/worldgen.ts';
 import { nomAffiche, type CreatureInstance } from './creature.ts';
 import { exporterPartie } from '../save/serialize.ts';
-import { empreinte, enregistrerLanguePreferee, enregistrerLocalement } from '../save/storage.ts';
+import {
+  empreinte,
+  enregistrerLanguePreferee,
+  enregistrerLocalement,
+  lireSauvegardeLocale,
+} from '../save/storage.ts';
 import type { SaveFile } from '../save/format.ts';
 import { rendreMotif, type MotifValidation } from '../save/validate.ts';
-import type { GameState } from './state.ts';
+import { creerPartie, type GameState } from './state.ts';
 
 export interface Scene {
   readonly nom: string;
@@ -76,6 +81,18 @@ export class Jeu {
   /** Le refus d'écrire a déjà été dit : on ne le répète pas à chaque tentative. */
   private echecEcritureSignale = false;
 
+  /**
+   * The save this tab last read or wrote; `undefined` until it does either.
+   *
+   * There is one save for all the tabs. A tab left open on an older state wrote it back at its
+   * next step, over an hour played in another one. Before each write, the stored text is
+   * therefore compared with this one: a difference means that another tab has the game now.
+   */
+  private knownSave: string | null | undefined = undefined;
+  private takenOver = false;
+  /** Called once this tab has let go of a game that another tab went on with. */
+  onTakenOver: (() => void) | null = null;
+
   readonly peintre: Peintre;
   readonly entrees: Entrees;
 
@@ -110,6 +127,12 @@ export class Jeu {
   }
 
   mettreAJour(step: number): void {
+    // Handled here and not where it is noticed: a write can happen in the middle of a scene.
+    if (this.takenOver) {
+      this.chargerPartie(creerPartie(this.state.seedText, this.langue));
+      this.onTakenOver?.();
+      return;
+    }
     this.sommet?.mettreAJour(this, step);
   }
 
@@ -136,6 +159,8 @@ export class Jeu {
     // pour inchangée, et la première écriture périodique n'aurait jamais lieu.
     this.derniereEmpreinte = '';
     this.depuisDerniereEcriture = 0;
+    this.knownSave = lireSauvegardeLocale();
+    this.takenOver = false;
   }
 
   // ── Pointeur ───────────────────────────────────────────────────────────────
@@ -320,6 +345,14 @@ export class Jeu {
     return this.ecrire(document);
   }
 
+  /** Notices that another tab wrote the save. An erased save is nobody's game: it is written again. */
+  checkOtherTabs(): boolean {
+    if (this.state.equipe.length === 0 || this.knownSave === undefined) return false;
+    const stored = lireSauvegardeLocale();
+    if (stored !== null && stored !== this.knownSave) this.takenOver = true;
+    return this.takenOver;
+  }
+
   /**
    * Écrit, et prévient une fois si le navigateur refuse.
    *
@@ -329,6 +362,7 @@ export class Jeu {
    * répéter toutes les dix secondes rendrait le jeu inutilisable.
    */
   private ecrire(document: SaveFile): boolean {
+    if (this.checkOtherTabs()) return false;
     if (!enregistrerLocalement(document)) {
       if (!this.echecEcritureSignale) {
         this.echecEcritureSignale = true;
@@ -339,6 +373,7 @@ export class Jeu {
     this.echecEcritureSignale = false;
     this.derniereEmpreinte = empreinte(document);
     this.depuisDerniereEcriture = 0;
+    this.knownSave = lireSauvegardeLocale();
     return true;
   }
 }

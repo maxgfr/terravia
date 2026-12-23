@@ -130,6 +130,8 @@ const FR = {
   // ── Sauvegarde ─────────────────────────────────────────────────────────────
   'sauvegarde.maintenant': 'Enregistrer maintenant',
   'sauvegarde.impossible': 'Ce navigateur refuse d’enregistrer. Exportez un fichier.',
+  'sauvegarde.autreOnglet':
+    'Cette partie a continué dans un autre onglet. « Continuer » la reprend là où elle en est.',
   'sauvegarde.exporter': 'Exporter la partie',
   'sauvegarde.importer': 'Importer une partie',
   'sauvegarde.exporterCreature': 'Exporter une créature',
@@ -481,6 +483,8 @@ const EN: Record<CleTexte, string> = {
 
   'sauvegarde.maintenant': 'Save now',
   'sauvegarde.impossible': 'This browser refuses to save. Export a file instead.',
+  'sauvegarde.autreOnglet':
+    'This game went on in another tab. Continue picks it up where it stands.',
   'sauvegarde.exporter': 'Export the game',
   'sauvegarde.importer': 'Import a game',
   'sauvegarde.exporterCreature': 'Export a creature',
