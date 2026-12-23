@@ -92,7 +92,9 @@
         height: 100dvh;
         display: flex;
         flex-direction: column;
-        padding-bottom: env(safe-area-inset-bottom);
+        /* Every side: held sideways, a phone put the edge of the canvas under its notch. */
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+          env(safe-area-inset-left);
       }
       /* Aucun rembourrage : le canvas se dimensionne sur la place réelle, et quatre
          pixels de marge se voyaient comme un liseré noir sur téléphone. */
@@ -180,12 +182,8 @@
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
-        /* Les zones sûres tiennent dans le raccourci. Deux règles `padding-left` et
-           `padding-right` le précédaient : ce raccourci les écrasait, si bien que la
-           correction annoncée pour les téléphones à encoche n'avait aucun effet et que
-           le pavé directionnel courait toujours sous le coin arrondi. */
-        padding: 0.5rem max(1rem, env(safe-area-inset-right)) calc(0.75rem + env(safe-area-inset-bottom))
-          max(1rem, env(safe-area-inset-left));
+        /* The safe areas are kept by #app, once, for the canvas as for the buttons. */
+        padding: 0.5rem 1rem 0.75rem;
         pointer-events: none;
         user-select: none;
         /* Un appui long sur une touche ouvrait le menu contextuel d'Android en plein jeu. */
