@@ -3941,5 +3941,27 @@ describe('rules a player can run into', () => {
       press(banc, 'sud');
     }
   });
+
+  it('enters an evolved species in the Terradex', () => {
+    const { niveau, vers } = SPECIES.folianz.evolution!;
+    const banc = benchWith([{ species: 'folianz', level: niveau }]);
+    banc.jeu.state.equipe[0]!.moves = [{ id: 'chargeLourde', pp: 20 }];
+    pushBattle(banc, 'sauvage', [{ species: 'plumelle', level: 2 }]);
+    for (let i = 0; i < 900 && banc.jeu.sommet?.nom === 'combat'; i++) press(banc, 'valider');
+    expect(banc.jeu.state.equipe[0]!.speciesId).toBe(vers);
+    expect(banc.jeu.state.progression.terradexCaptures).toContain(vers);
+  });
+
+  it('enters a species awakened by the stone in the Terradex', async () => {
+    const banc = benchWith([{ species: 'folianz', level: 5 }]);
+    banc.jeu.state.inventaire = { pierreEvolution: 1 };
+    banc.jeu.pousser(new SceneMenu());
+    await ouvrirEntreeRacine(banc, 'menu.sac');
+    await banc.agir('valider', 1); // the stone
+    await banc.agir('valider', 1); // reveal the question
+    await banc.agir('valider', 1); // the first creature
+    expect(banc.jeu.state.equipe[0]!.speciesId).toBe(SPECIES.folianz.evolution!.vers);
+    expect(banc.jeu.state.progression.terradexCaptures).toContain(SPECIES.folianz.evolution!.vers);
+  });
   // <next>
 });

@@ -20,6 +20,7 @@ import {
   TAILLE_EQUIPE,
   deplacerDansEquipe,
   deposerEnReserve,
+  marquerCapture,
   quantite,
   retirerObjet,
   echangerAvecReserve,
@@ -518,6 +519,7 @@ export class SceneMenu implements Scene {
         const index = jeu.state.equipe.indexOf(cible);
         const avant = SPECIES[cible.speciesId].nom[jeu.langue];
         jeu.state.equipe[index] = evoluer(cible, evolution.vers);
+        marquerCapture(jeu.state, evolution.vers);
         retirerObjet(jeu.state, item);
         jeu.dialogue.dire(
           jeu.t('combat.evolue', { nom: avant, evolution: jeu.nomEspece(evolution.vers) }),

@@ -42,6 +42,7 @@ import {
   distribuerDressage,
   donnerBadge,
   equipeDebout,
+  marquerCapture,
   marquerDresseurVaincu,
   marquerVu,
   objetUtileA,
@@ -867,6 +868,7 @@ export class SceneCombat implements Scene {
     if (gain.evolution) {
       const evolue = evoluer(gagnante, gain.evolution);
       jeu.state.equipe[this.indexJoueur] = evolue;
+      marquerCapture(jeu.state, evolue.speciesId);
       this.state.joueur = creerCombattant(evolue);
       // Une évolution change elle aussi le maximum : même correction, et pour la même
       // raison. La seule cible, et non toute l'animation d'entrée — la créature est déjà
