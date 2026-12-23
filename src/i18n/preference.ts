@@ -11,7 +11,7 @@
  * réglage visible, se raisonne mieux qu'une détection automatique.
  */
 
-import { LANGUES, type Langue } from './index.ts';
+import { LANGUES, estCleConnue, traduire, type Langue } from './index.ts';
 
 export const LANGUE_PAR_DEFAUT: Langue = 'en';
 
@@ -44,4 +44,9 @@ export function appliquerLangueAuDocument(langue: Langue, etiquetteCanvas?: stri
   if (document.documentElement) document.documentElement.lang = langue;
   const canvas = document.querySelector?.('canvas');
   if (canvas && etiquetteCanvas) canvas.setAttribute('aria-label', etiquetteCanvas);
+  // The touch buttons show an arrow or a letter: their name is all a screen reader has.
+  for (const bouton of document.querySelectorAll?.<HTMLElement>('.tactile button') ?? []) {
+    const cle = `a11y.touche.${bouton.dataset.action}`;
+    if (estCleConnue(cle)) bouton.setAttribute('aria-label', traduire(langue, cle));
+  }
 }

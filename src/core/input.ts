@@ -120,6 +120,8 @@ export function creerEntrees(hote: HTMLElement, cible?: CiblePointeur): Entrees 
     if (evenement.ctrlKey || evenement.metaKey || evenement.altKey) return;
     const action = actionOf(evenement);
     if (!action) return;
+    // On a focused touch button, Enter and Space press that button and not « confirm ».
+    if (action === 'valider' && (evenement.target as Element | null)?.closest?.('.tactile')) return;
     // Les flèches et l'espace font défiler la page : dans un jeu, jamais.
     evenement.preventDefault();
     if (evenement.repeat) return;
@@ -248,19 +250,20 @@ function construireTactile(
   hote: HTMLElement,
   surAction: (action: ActionJeu, enfonce: boolean) => void,
 ): BoutonTactile[] {
+  // The buttons get their names from `appliquerLangueAuDocument`, once the language is known.
   const conteneur = document.createElement('div');
   conteneur.className = 'tactile';
   conteneur.innerHTML = `
     <div class="tactile-croix">
-      <button data-action="nord" aria-label="Haut">▲</button>
-      <button data-action="ouest" aria-label="Gauche">◀</button>
-      <button data-action="est" aria-label="Droite">▶</button>
-      <button data-action="sud" aria-label="Bas">▼</button>
+      <button data-action="nord">▲</button>
+      <button data-action="ouest">◀</button>
+      <button data-action="est">▶</button>
+      <button data-action="sud">▼</button>
     </div>
     <div class="tactile-boutons">
-      <button data-action="menu" aria-label="Menu">☰</button>
-      <button data-action="annuler" aria-label="Retour">B</button>
-      <button data-action="valider" aria-label="Valider">A</button>
+      <button data-action="menu">☰</button>
+      <button data-action="annuler">B</button>
+      <button data-action="valider">A</button>
     </div>`;
   hote.appendChild(conteneur);
   // Un appui long sur le pavé directionnel ouvrait le menu contextuel d'Android — ou la
@@ -290,6 +293,16 @@ function construireTactile(
     // Un doigt qui glisse hors du bouton doit le relâcher, sinon la direction reste
     // active après que le joueur a levé la main ailleurs.
     element.addEventListener('pointerleave', relacher);
+
+    // A press without a pointer: Enter on the button reached with Tab, a screen reader, a voice
+    // command. It is held for the time of one step, so that the arrows move the player too.
+    element.addEventListener('click', (evenement) => {
+      if (evenement.detail !== 0) return;
+      surAction(action, true);
+      setTimeout(() => surAction(action, false), 100);
+    });
+    // A tap must not leave the focus on the button: Enter on a keyboard would press it again.
+    element.addEventListener('mousedown', (evenement) => evenement.preventDefault());
   }
 
   boutons.push({ action: 'valider', element: conteneur });

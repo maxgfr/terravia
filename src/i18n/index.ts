@@ -178,6 +178,13 @@ const FR = {
 
   // Étiquette du canvas pour les lecteurs d'écran.
   'a11y.canvas': 'Fenêtre de jeu Terravia',
+  'a11y.touche.nord': 'Haut',
+  'a11y.touche.sud': 'Bas',
+  'a11y.touche.ouest': 'Gauche',
+  'a11y.touche.est': 'Droite',
+  'a11y.touche.menu': 'Menu',
+  'a11y.touche.annuler': 'Retour',
+  'a11y.touche.valider': 'Valider',
   'boot.echec': 'Terravia n’a pas pu démarrer.',
 
   // ── Combat ─────────────────────────────────────────────────────────────────
@@ -528,6 +535,13 @@ const EN: Record<CleTexte, string> = {
   'sauvegarde.motif.jsonInvalide': 'this is not valid JSON',
 
   'a11y.canvas': 'Terravia game window',
+  'a11y.touche.nord': 'Up',
+  'a11y.touche.sud': 'Down',
+  'a11y.touche.ouest': 'Left',
+  'a11y.touche.est': 'Right',
+  'a11y.touche.menu': 'Menu',
+  'a11y.touche.annuler': 'Back',
+  'a11y.touche.valider': 'Confirm',
   'boot.echec': 'Terravia could not start.',
 
   'combat.sauvage': 'A wild {nom} appears!',
