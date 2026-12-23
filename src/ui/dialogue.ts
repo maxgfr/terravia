@@ -193,7 +193,9 @@ export class BoiteDialogue {
           }
         }
       }
-      if (vise !== null) this.selection = vise;
+      // Followed only when it moves, as in every list: a mouse left on a line took the choice
+      // back at each frame, and the arrow keys did nothing.
+      if (vise !== null && (entrees.pointeurBouge() || clic)) this.selection = vise;
 
       if (entrees.pressee('valider') || (clic && vise !== null)) {
         const { resoudre } = this.question;

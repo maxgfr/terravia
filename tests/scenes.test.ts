@@ -4005,5 +4005,18 @@ describe('rules a player can run into', () => {
     expect(banc.jeu.state.equipe[0]!.pv).toBe(pvMax(banc.jeu.state.equipe[0]!));
     expect(banc.jeu.state.joueur).toMatchObject({ x: 7, y: 9 });
   });
+
+  it('leaves a question to the arrow keys while the mouse rests on a line', async () => {
+    const banc = benchWith([{ species: 'folianz', level: 20 }]);
+    let answer = -1;
+    void banc.jeu.dialogue.demander('?', ['first', 'second', 'third']).then((choice) => (answer = choice));
+    await banc.agir('valider', 1);
+    banc.entrees.viser(40, VIRTUAL_HEIGHT - 6 - 8 - 25); // on the first line
+    await banc.trameAsync();
+    await banc.agir('sud', 1);
+    await banc.agir('sud', 1);
+    await banc.agir('valider', 1);
+    expect(answer).toBe(2);
+  });
   // <next>
 });
