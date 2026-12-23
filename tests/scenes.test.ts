@@ -57,6 +57,7 @@ import {
 } from '../src/scenes/partie.ts';
 import { chargerDepuisTexte, exporterCreature, exporterPartie } from '../src/save/serialize.ts';
 import { lireSauvegardeLocale } from '../src/save/storage.ts';
+import type { SaveFile } from '../src/save/format.ts';
 import { pvMax } from '../src/game/creature.ts';
 
 /** Compte les appels de dessin : un écran qui ne dessine rien est un écran noir. */
@@ -1292,6 +1293,50 @@ describe('reprise d’un combat interrompu', () => {
     entrerDansLaPartie(banc.jeu);
     expect(banc.jeu.sommet?.nom).toBe('combat');
     expect(banc.jeu.state.combat?.adversaires[0]!.speciesId).toBe('plumelle');
+  });
+
+  /**
+   * The same, by the way a player takes: a file dropped on the page during a battle. The save
+   * that follows asks each open screen for its state, and the old battle answered.
+   */
+  it('does not carry the battle on screen into the game that is imported', async () => {
+    const received = (withBattle: boolean): string => {
+      const state = creerPartie('brume-3f7a', 'fr');
+      accueillirCreature(
+        state,
+        creerCreature(makeRng(23), { uid: 'c1', speciesId: 'folianz', niveau: 10, origine: 'brume-3f7a' }),
+      );
+      const adversaire = creerCreature(makeRng(24), {
+        uid: 'sauvage-9',
+        speciesId: 'folianz',
+        niveau: 9,
+        origine: 'brume-3f7a',
+      });
+      if (withBattle) {
+        state.combat = {
+          ...structuredClone(bancAvecCombat().jeu.state.combat!),
+          adversaires: [adversaire],
+        };
+      }
+      return JSON.stringify(exporterPartie(state, HORODATAGE));
+    };
+
+    for (const withBattle of [false, true]) {
+      const banc = bancAvecCombat();
+      banc.trame();
+      importerPartieSeule(banc.jeu, received(withBattle));
+      for (let i = 0; i < 200 && banc.jeu.state.equipe[0]!.speciesId !== 'folianz'; i++) {
+        await banc.agir('valider', 1);
+      }
+      expect(banc.jeu.state.equipe[0]!.speciesId).toBe('folianz');
+
+      const opponent = withBattle ? 'folianz' : undefined;
+      expect(banc.jeu.sommet?.nom).toBe(withBattle ? 'combat' : 'overworld');
+      expect(banc.jeu.state.combat?.adversaires[0]!.speciesId).toBe(opponent);
+      const saved = JSON.parse(lireSauvegardeLocale()!) as SaveFile;
+      expect(saved.equipe[0]!.speciesId).toBe('folianz');
+      expect(saved.combat?.adversaires[0]!.speciesId).toBe(opponent);
+    }
   });
 
   it('revient simplement au monde quand la sauvegarde n’a pas de combat', () => {

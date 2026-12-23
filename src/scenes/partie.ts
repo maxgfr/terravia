@@ -167,10 +167,12 @@ function confirmerPuisCharger(jeu: Jeu, chargee: PartieChargee): void {
     .then((choix) => {
       if (choix !== 0) return;
       jeu.chargerPartie(chargee.state);
-      jeu.sauvegarderLocalement();
       // On repart du monde : la scène courante décrivait l'ancienne partie. `remplacer`
       // vide toute la pile, y compris l'écran d'où l'import a été lancé — inutile donc
       // de recharger la page comme on le faisait, ce qui coupait aussi le dialogue.
       entrerDansLaPartie(jeu);
+      // Only once the old screens are closed: a save asks each open screen for its state, and a
+      // battle of the previous game wrote itself into the one just loaded.
+      jeu.sauvegarderLocalement();
     });
 }
