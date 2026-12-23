@@ -28,6 +28,8 @@ const FR = {
   // ── Choix du starter ───────────────────────────────────────────────────────
   'depart.question': 'Trois créatures vous attendent. Laquelle vous accompagne ?',
   'depart.confirmer': 'Partir avec {nom} ?',
+  'depart.confirmerRemplace':
+    'Partir avec {nom} ? La partie déjà enregistrée ici sera remplacée.',
   'depart.oui': 'Oui',
   'depart.non': 'Non',
 
@@ -388,6 +390,7 @@ const EN: Record<CleTexte, string> = {
 
   'depart.question': 'Three creatures are waiting. Which one comes with you?',
   'depart.confirmer': 'Set out with {nom}?',
+  'depart.confirmerRemplace': 'Set out with {nom}? The game already saved here will be replaced.',
   'depart.oui': 'Yes',
   'depart.non': 'No',
 

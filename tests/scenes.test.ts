@@ -4032,5 +4032,24 @@ describe('rules a player can run into', () => {
     expect(banc.jeu.sommet?.nom).toBe('overworld');
     expect(banc.jeu.langue).toBe('fr');
   });
+
+  it('says that a new game replaces the saved one before it does', async () => {
+    const saved = benchWith([{ species: 'folianz', level: 20 }]);
+    saved.jeu.sauvegarderLocalement();
+    const before = lireSauvegardeLocale();
+
+    const banc = creerBanc('en');
+    banc.jeu.pousser(new SceneTitre('brume-3f7a'));
+    await banc.agir('sud', 2); // New game
+    await banc.agir('valider', 2);
+    await banc.agir('sud', 2); // Begin
+    await banc.agir('valider', 2);
+    await banc.agir('valider', 2); // the first starter
+    expect(line(banc)).toContain('will be replaced');
+    await banc.agir('valider', 1); // reveal
+    await banc.agir('sud', 1); // No
+    await banc.agir('valider', 1);
+    expect(lireSauvegardeLocale()).toBe(before);
+  });
   // <next>
 });

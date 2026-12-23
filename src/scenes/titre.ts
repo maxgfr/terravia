@@ -220,8 +220,11 @@ export class SceneTitre implements Scene {
     if (!jeu.entrees.pressee('valider') && !cliquee) return;
 
     const choisi = starters[this.selection]!;
+    // The browser keeps one game only: starting another erases it, and that has to be said
+    // before the choice, not discovered on the next visit.
+    const question = lireSauvegardeLocale() === null ? 'depart.confirmer' : 'depart.confirmerRemplace';
     void jeu.dialogue
-      .demander(jeu.t('depart.confirmer', { nom: jeu.nomEspece(choisi) }), [
+      .demander(jeu.t(question, { nom: jeu.nomEspece(choisi) }), [
         jeu.t('depart.oui'),
         jeu.t('depart.non'),
       ])
