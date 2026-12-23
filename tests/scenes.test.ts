@@ -3751,3 +3751,87 @@ describe('étages de statistique à l’écran', () => {
     expect(debordements, 'la ligne d’étages déborde').toEqual([]);
   });
 });
+
+/** Rules of the battle and of the bag that a player ran into. Each of these tests failed once. */
+describe('rules a player can run into', () => {
+  type Team = ReadonlyArray<{ readonly species: (typeof SPECIES_IDS)[number]; readonly level: number }>;
+
+  function pushBattle(banc: Banc, genre: 'sauvage' | 'dresseur', foes: Team): void {
+    banc.jeu.pousser(
+      new SceneCombat({
+        genre,
+        dresseur:
+          genre === 'sauvage'
+            ? undefined
+            : {
+                kind: 'dresseur',
+                id: 'trainer-test',
+                x: 0,
+                y: 0,
+                sprite: CHARACTER_IDS[0]!,
+                dialogue: 'dialogue.villageois.0',
+                dialogueVaincu: 'dialogue.villageois.0',
+                equipe: [],
+                recompense: 10,
+                vision: 1,
+                regard: 'sud',
+              },
+        adversaires: foes.map(({ species, level }, index) =>
+          creerCreature(makeRng(500 + index), {
+            uid: `foe-${index}`,
+            speciesId: species,
+            niveau: level,
+            origine: 'brume-3f7a',
+          }),
+        ),
+      }),
+    );
+  }
+
+  function benchWith(team: Team): Banc {
+    const banc = creerBanc('en');
+    team.forEach(({ species, level }, index) =>
+      accueillirCreature(
+        banc.jeu.state,
+        creerCreature(makeRng(400 + index), {
+          uid: prochainIdentifiant(banc.jeu.state),
+          speciesId: species,
+          niveau: level,
+          origine: 'brume-3f7a',
+        }),
+      ),
+    );
+    banc.jeu.pousser(new SceneOverworld());
+    banc.jeu.dialogue.vider();
+    return banc;
+  }
+
+  /** Lets the lines go by without answering any question: « annuler » only moves messages on. */
+  function skipLines(banc: Banc, frames = 400): void {
+    for (let i = 0; i < frames && banc.jeu.dialogue.actif; i++) {
+      banc.entrees.presser('annuler');
+      banc.trame();
+    }
+  }
+
+  function press(banc: Banc, ...actions: ActionJeu[]): void {
+    for (const action of actions) {
+      banc.entrees.presser(action);
+      banc.trame();
+    }
+  }
+
+  function line(banc: Banc): string | null {
+    return (banc.jeu.dialogue as unknown as { courant: string | null }).courant;
+  }
+
+  it('says how often a move inflicts its effect', () => {
+    const banc = creerBanc('en');
+    for (const id of MOVE_IDS) {
+      const effet = MOVES[id].effet;
+      if (!effet || !('chance' in effet) || effet.chance >= 100) continue;
+      expect(banc.jeu.effetAttaque(MOVES[id]), id).toContain(`${effet.chance}%`);
+    }
+  });
+  // <next>
+});

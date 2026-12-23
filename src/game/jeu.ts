@@ -269,8 +269,9 @@ export class Jeu {
 
   /** Un effet certain se dit sans probabilité : « Inflige Paralysie », pas « … (100 %) ». */
   private avecChance(effet: string, chance: number): string {
-    if (chance >= 1) return effet;
-    return this.t('effet.chance', { effet, chance: Math.round(chance * 100) });
+    // The chance is a percentage, as the engine reads it: 10 is one time in ten, not a certainty.
+    if (chance >= 100) return effet;
+    return this.t('effet.chance', { effet, chance });
   }
 
   // ── Sauvegarde automatique ─────────────────────────────────────────────────
