@@ -3896,5 +3896,37 @@ describe('rules a player can run into', () => {
     press(banc, 'valider');
     expect(quantite(banc.jeu.state, 'potion'), 'a useful one is spent').toBe(1);
   });
+
+  it('leaves on the ground what the bag cannot take, and says why at the shop', async () => {
+    const banc = benchWith([{ species: 'folianz', level: 20 }]);
+    const plan = banc.jeu.monde.plans.find((candidate) =>
+      banc.jeu.monde
+        .region(candidate.index)
+        .entites.some((entity) => entity.kind === 'objet' && !['carte', 'canne'].includes(entity.item)),
+    )!;
+    const region = banc.jeu.monde.region(plan.index);
+    const found = region.entites.find(
+      (entity) => entity.kind === 'objet' && !['carte', 'canne'].includes(entity.item),
+    )!;
+    if (found.kind !== 'objet') throw new Error('no item in this world');
+    banc.jeu.state.inventaire = { [found.item]: 99 };
+    Object.assign(banc.jeu.state.joueur, { regionIndex: plan.index, x: found.x, y: found.y });
+    const scene = banc.jeu.sommet as unknown as {
+      aArriveSurUneCase(jeu: Jeu): void;
+      ouvrirBoutique(jeu: Jeu): void;
+    };
+
+    scene.aArriveSurUneCase(banc.jeu);
+    expect(line(banc)).toBe(banc.jeu.t('monde.sacPlein'));
+    expect(banc.jeu.state.progression.objetsRamasses).toEqual([]);
+
+    banc.jeu.dialogue.vider();
+    banc.jeu.state.inventaire = { prisme: 99 };
+    scene.ouvrirBoutique(banc.jeu);
+    await banc.agir('valider', 1); // reveal the stall
+    await banc.agir('valider', 1); // the first item: a prism
+    expect(line(banc)).toBe(banc.jeu.t('monde.sacPlein'));
+    expect(banc.jeu.state.joueur.pieces).toBe(800);
+  });
   // <next>
 });

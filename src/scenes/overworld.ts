@@ -449,8 +449,9 @@ export class SceneOverworld implements Scene {
       (entite) => entite.kind === 'objet' && entite.x === joueur.x && entite.y === joueur.y,
     );
     if (objet && objet.kind === 'objet' && !objetRamasse(jeu.state, objet.id)) {
-      marquerObjetRamasse(jeu.state, objet.id);
       const ajoutes = ajouterObjet(jeu.state, objet.item, objet.quantite);
+      // What does not fit stays on the ground: marked as taken, it was lost for good.
+      if (ajoutes > 0) marquerObjetRamasse(jeu.state, objet.id);
       jeu.dialogue.dire(
         ajoutes > 0
           ? jeu.t('monde.objetTrouve', { objet: jeu.nomObjet(objet.item) })
@@ -668,7 +669,9 @@ export class SceneOverworld implements Scene {
         jeu.dialogue.dire(
           resultat.achete
             ? jeu.t('monde.acheteOk', { objet: jeu.nomObjet(item), quantite: 1 })
-            : jeu.t('monde.pasAssez', { manque: resultat.manque }),
+            : resultat.manque > 0
+              ? jeu.t('monde.pasAssez', { manque: resultat.manque })
+              : jeu.t('monde.sacPlein'),
         );
         if (resultat.achete) jeu.sauvegarderLocalement();
         jeu.dialogue.puis(() => this.ouvrirBoutique(jeu));
