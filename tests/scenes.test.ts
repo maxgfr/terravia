@@ -3833,5 +3833,20 @@ describe('rules a player can run into', () => {
       expect(banc.jeu.effetAttaque(MOVES[id]), id).toContain(`${effet.chance}%`);
     }
   });
+
+  it('lets a creature without any use left struggle', () => {
+    const banc = benchWith([{ species: 'folianz', level: 20 }]);
+    for (const slot of banc.jeu.state.equipe[0]!.moves) slot.pp = 0;
+    pushBattle(banc, 'dresseur', [{ species: 'mulotin', level: 20 }]);
+    skipLines(banc);
+
+    press(banc, 'valider', 'valider'); // Fight, then the first move
+    const lines: (string | null)[] = [];
+    for (let i = 0; i < 400 && banc.jeu.dialogue.actif; i++) {
+      lines.push(line(banc));
+      press(banc, 'annuler');
+    }
+    expect(lines.join(' | ')).toContain(MOVES.lutte.nom.en);
+  });
   // <next>
 });

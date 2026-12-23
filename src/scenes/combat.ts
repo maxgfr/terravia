@@ -473,7 +473,10 @@ export class SceneCombat implements Scene {
       lignes: attaques.length,
     };
     if (!this.validee(jeu, colonne)) return;
-    if ((attaques[this.selection]?.pp ?? 0) <= 0) {
+    // With nothing left anywhere, the turn goes to the engine, which falls back on Struggle.
+    // Refusing every move left no way out against a trainer, whom you cannot run from.
+    const epuisee = attaques.every((slot) => slot.pp <= 0);
+    if (!epuisee && (attaques[this.selection]?.pp ?? 0) <= 0) {
       jeu.dialogue.dire(jeu.t('combat.plusDePp'));
       return;
     }
