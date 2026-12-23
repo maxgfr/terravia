@@ -128,6 +128,9 @@ export function creerEntrees(hote: HTMLElement, cible?: CiblePointeur): Entrees 
   };
 
   const surRelache = (evenement: KeyboardEvent): void => {
+    // macOS never says that a key was released while Command was down: the character went on
+    // walking by itself. Everything is let go with Command instead.
+    if (evenement.key === 'Meta') actives.clear();
     const action = actionOf(evenement);
     if (!action) return;
     evenement.preventDefault();

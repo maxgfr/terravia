@@ -33,4 +33,12 @@ describe('keyboard', () => {
     page.dispatchEvent(key('keydown', 'KeyM', 'm'));
     expect(inputs.pressee('menu')).toBe(true);
   });
+
+  it('stops walking when Command hid the release of the key', () => {
+    page.dispatchEvent(key('keydown', 'ArrowRight', 'ArrowRight'));
+    expect(inputs.maintenue('est')).toBe(true);
+    page.dispatchEvent(key('keydown', 'MetaLeft', 'Meta', { metaKey: true }));
+    page.dispatchEvent(key('keyup', 'MetaLeft', 'Meta'));
+    expect(inputs.maintenue('est')).toBe(false);
+  });
 });
