@@ -76,7 +76,7 @@ TypeScript and executed directly by Node, with no compilation step and no depend
 
 **Terravia ships zero runtime dependencies.** `package.json` has no `dependencies` block
 at all — the whole game is 210 kB of hand-written JavaScript, 64 kB gzipped, plus 68 kB of
-generated PNGs. It registers a service worker, so once opened it keeps working offline.
+generated PNGs. It registers a service worker, so after a first visit it opens offline.
 
 ## How the code is organised
 

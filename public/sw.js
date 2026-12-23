@@ -26,11 +26,46 @@ const CACHE = `${PREFIXE}v1`;
 /** La coquille minimale : de quoi démarrer sans réseau. Le reste s'ajoute à l'usage. */
 const SOCLE = ['', 'index.html', 'manifest.webmanifest', 'icone-180.png'];
 
+/**
+ * The sheets the game cannot start without. The page asks for them, and for its script, before
+ * this worker is there to see it: kept only « on use », they were missing after a first visit,
+ * and the game did not open offline until it had been opened twice.
+ */
+const ART = [
+  'badges.png',
+  'characters.json',
+  'characters.png',
+  'creatures.json',
+  'creatures.png',
+  'font.json',
+  'font.png',
+  'frame.png',
+  'icons.png',
+  'insignes.png',
+  'tileset.json',
+  'tileset.png',
+  'ui.json',
+];
+
+/** The scripts and styles the page names: their addresses change with each version. */
+async function builtFiles(cache) {
+  const page = await cache.match(new URL('index.html', self.registration.scope).href);
+  if (!page) return [];
+  const html = await page.text();
+  return [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)]
+    .map(([, address]) => new URL(address, self.registration.scope).href)
+    .filter((address) => address.startsWith(self.registration.scope));
+}
+
 self.addEventListener('install', (evenement) => {
   evenement.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(SOCLE.map((chemin) => new URL(chemin, self.registration.scope).href)))
+      .then(async (cache) => {
+        const shell = [...SOCLE, ...ART.map((nom) => `art/${nom}`)];
+        await cache.addAll(shell.map((chemin) => new URL(chemin, self.registration.scope).href));
+        await cache.addAll(await builtFiles(cache));
+      })
       // Un socle incomplet — une ressource déplacée — ne doit pas empêcher l'installation :
       // le service worker resterait bloqué et la mise en cache à l'usage n'aurait pas lieu.
       .catch(() => undefined)
