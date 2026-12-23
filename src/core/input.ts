@@ -107,6 +107,8 @@ export function creerEntrees(hote: HTMLElement, cible?: CiblePointeur): Entrees 
   let pointeur: Point | null = null;
   let maintenu = false;
   let presse = false;
+  /** The finger left before a frame had read the tap: its position goes with that frame. */
+  let leve = false;
   let bouge = false;
 
   const activer = (action: ActionJeu): void => {
@@ -174,6 +176,8 @@ export function creerEntrees(hote: HTMLElement, cible?: CiblePointeur): Entrees 
       nouvelles.clear();
       presse = false;
       bouge = false;
+      if (leve) pointeur = null;
+      leve = false;
     },
     get tactile() {
       return tactile;
@@ -207,6 +211,7 @@ export function creerEntrees(hote: HTMLElement, cible?: CiblePointeur): Entrees 
       situer(evenement);
       maintenu = true;
       presse = true;
+      leve = false;
     };
 
     const deplacer = (evenement: PointerEvent): void => {
@@ -218,7 +223,10 @@ export function creerEntrees(hote: HTMLElement, cible?: CiblePointeur): Entrees 
 
     const relacher = (evenement: PointerEvent): void => {
       maintenu = false;
-      if (evenement.pointerType !== 'mouse') pointeur = null;
+      if (evenement.pointerType === 'mouse') return;
+      // A tap shorter than a frame was pressed nowhere, and did nothing.
+      if (presse) leve = true;
+      else pointeur = null;
     };
 
     const sortir = (): void => {

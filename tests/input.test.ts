@@ -88,3 +88,26 @@ describe('touch buttons', () => {
     vi.useRealTimers();
   });
 });
+
+describe('taps on the canvas', () => {
+  function touch(type: string, x: number, y: number): Event {
+    const event = new Event(type, { cancelable: true });
+    return Object.assign(event, { pointerType: 'touch', clientX: x, clientY: y });
+  }
+
+  it('keeps the place of a tap shorter than a frame until the frame has read it', () => {
+    const canvas = new EventTarget();
+    inputs.detruire();
+    inputs = creerEntrees({ appendChild: () => undefined } as unknown as HTMLElement, {
+      canvas: canvas as HTMLElement,
+      pageToVirtual: (x, y) => ({ x, y }),
+    });
+    canvas.dispatchEvent(touch('pointerdown', 12, 34));
+    canvas.dispatchEvent(touch('pointerup', 12, 34));
+    expect(inputs.cliquePresse()).toBe(true);
+    expect(inputs.pointeur).toEqual({ x: 12, y: 34 });
+    inputs.finDeTrame();
+    expect(inputs.cliquePresse()).toBe(false);
+    expect(inputs.pointeur).toBeNull();
+  });
+});
