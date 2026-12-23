@@ -137,6 +137,13 @@ describe('exemplaires', () => {
     expect(experienceGagnee(vaincu, true)).toBeGreaterThan(experienceGagnee(vaincu, false));
     expect(dressageGagne(vaincu).points).toBeGreaterThan(0);
   });
+
+  it('is always worth a whole number of points', () => {
+    for (let level = 1; level <= 100; level++) {
+      const gained = experienceGagnee(creature('mulotin', level), true);
+      expect(Number.isInteger(gained), `level ${level}: ${gained}`).toBe(true);
+    }
+  });
 });
 
 describe('formule de dégâts', () => {

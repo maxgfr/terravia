@@ -226,7 +226,8 @@ export function entrainer(instance: CreatureInstance, stat: StatKey, points: num
 /** Expérience gagnée en battant un adversaire. */
 export function experienceGagnee(vaincu: CreatureInstance, contreDresseur: boolean): number {
   const base = SPECIES[vaincu.speciesId].gainXp;
-  return Math.max(1, Math.floor((base * vaincu.niveau) / 7) * (contreDresseur ? 1.5 : 1));
+  // Rounded last: the half added against a trainer was announced as « gains 22.5 points ».
+  return Math.max(1, Math.floor(Math.floor((base * vaincu.niveau) / 7) * (contreDresseur ? 1.5 : 1)));
 }
 
 /** Points de dressage accordés par une victoire, répartis sur la statistique dominante. */
