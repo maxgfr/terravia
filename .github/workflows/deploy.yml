@@ -78,8 +78,9 @@ jobs:
             echo "::error::dist/art/ est vide : le jeu démarrerait sans ses images."
             exit 1
           fi
-          grep -q '/terravia/' dist/index.html || {
-            echo "::error::dist/index.html ne référence pas le chemin de base /terravia/."
+          # The site is served from the root of its own domain: any prefix here is a 404.
+          grep -q 'src="/assets/' dist/index.html || {
+            echo "::error::dist/index.html does not load its script from /assets/."
             exit 1
           }
 

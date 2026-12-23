@@ -1,7 +1,7 @@
 # Terravia
 
 A creature-collecting RPG set in a procedurally generated world. It runs entirely in
-your browser — no server, no account, no install: **https://maxgfr.github.io/terravia**
+your browser — no server, no account, no install: **https://terravia.maxgfr.fr**
 
 Every creature, type, move and region is original. Terravia borrows the genre, not the
 work of anyone else.
@@ -61,14 +61,15 @@ champion falls.
 
 ```bash
 npm install
-npm run dev        # development server, served at /terravia/
+npm run dev        # development server
 npm test           # test suite
 npm run art        # regenerate the sprites into public/art/ and the app icons
 npm run build      # typecheck + production build
 ```
 
-The base path is set unconditionally, so `npm run dev` serves the game at
-`http://localhost:5173/terravia/` — not at the root.
+`npm run dev` serves the game at `http://localhost:5173/`, at the root as on the published
+site. To publish a copy in a folder, set `base` in `vite.config.ts` and the two addresses of
+`public/manifest.webmanifest` to that folder.
 
 Node 22.6+ is required (CI pins the version in `.nvmrc`): the art tools are written in
 TypeScript and executed directly by Node, with no compilation step and no dependencies.

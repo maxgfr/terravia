@@ -73,7 +73,7 @@ export interface Assets {
 
 function racine(): string {
   // `base` est posé sans condition dans `vite.config.ts` : `BASE_URL` vaut donc
-  // « /terravia/ » aussi bien en production qu'avec `npm run dev`. Passer par lui est ce
+  // « / » aussi bien en production qu'avec `npm run dev`. Passer par lui est ce
   // qui évite des chemins absolus qui renverraient 404 une fois déployés.
   return `${import.meta.env.BASE_URL}art/`;
 }

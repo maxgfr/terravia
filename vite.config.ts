@@ -1,10 +1,10 @@
 import { defineConfig } from 'vitest/config';
 
-// Le jeu est publié sur https://maxgfr.github.io/terravia/ — un « project site ».
-// Sans ce base, Vite émet des chemins absolus /assets/... qui pointent vers la racine
-// du domaine et renvoient 404. C'est l'erreur classique du déploiement Pages.
+// The game is published at the root of its own domain, https://terravia.maxgfr.fr/. A copy
+// served from a folder (a fork at https://<user>.github.io/terravia/) needs that folder here,
+// or its /assets/... addresses answer 404.
 export default defineConfig({
-  base: '/terravia/',
+  base: '/',
   build: {
     target: 'es2022',
     outDir: 'dist',

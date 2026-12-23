@@ -14,11 +14,10 @@
  * Le nom du cache porte une version : la changer suffit à faire table rase à la
  * prochaine activation.
  *
- * **Ne toucher qu'à ses propres caches.** Le site est servi depuis `maxgfr.github.io`,
- * une origine partagée par une cinquantaine d'applications : `caches.keys()` y rend les
- * caches de toutes. En supprimer tout ce qui n'est pas `CACHE`, c'était vider le hors
- * ligne de chaque autre site à chaque mise à jour de Terravia. Seuls les noms préfixés
- * `terravia-` sont à nous.
+ * **Touch our own caches only.** The site has a domain of its own, but an origin can be
+ * shared, as `maxgfr.github.io` was by about fifty apps: `caches.keys()` gives the caches
+ * of all of them, and deleting every one but `CACHE` would empty the offline copy of the
+ * others at each update of Terravia. Only the names that start with `terravia-` are ours.
  */
 
 const PREFIXE = 'terravia-';

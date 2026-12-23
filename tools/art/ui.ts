@@ -337,7 +337,7 @@ export const ICONE_TAILLES = [32, 180, 512] as const;
 /**
  * L'icône de Terravia : une gemme claire sur fond sombre, cerclée.
  *
- * Il n'y en avait aucune. Chaque visite produisait un 404 sur `/terravia/favicon.ico` et
+ * Il n'y en avait aucune. Chaque visite produisait un 404 sur `favicon.ico` et
  * l'onglet affichait le glyphe par défaut du navigateur — pour un jeu dont tout le mode
  * de diffusion est le partage d'un lien.
  */
