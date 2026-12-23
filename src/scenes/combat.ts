@@ -44,6 +44,7 @@ import {
   equipeDebout,
   marquerDresseurVaincu,
   marquerVu,
+  objetUtileA,
   poserDrapeau,
   prochainIdentifiant,
   retirerObjet,
@@ -505,6 +506,11 @@ export class SceneCombat implements Scene {
       retirerObjet(jeu.state, choisi.item);
       this.agir(jeu, { kind: 'capture', item: choisi.item });
     } else {
+      // A potion at full health or an antidote without poison would cost the item and the turn.
+      if (!objetUtileA(choisi.item, this.creatureJoueur)) {
+        jeu.dialogue.dire(jeu.t('combat.efficace.immune'));
+        return;
+      }
       retirerObjet(jeu.state, choisi.item);
       this.agir(jeu, { kind: 'objet', item: choisi.item });
     }

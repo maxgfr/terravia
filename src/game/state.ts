@@ -289,6 +289,16 @@ export function acheter(state: GameState, item: ItemId, nombre = 1): ResultatAch
   return { achete: true, manque: 0 };
 }
 
+/** Vrai si l'objet aurait un effet sur cette créature — sans le consommer. */
+export function objetUtileA(item: ItemId, cible: CreatureInstance): boolean {
+  const effet = ITEMS[item].effet;
+  if (effet.kind === 'soin') return cible.pv > 0 && cible.pv < pvMax(cible);
+  if (effet.kind === 'guerison') {
+    return cible.statut !== null && (effet.statut === 'tout' || effet.statut === cible.statut);
+  }
+  return false;
+}
+
 /**
  * Utilise un objet de soin sur une créature. Renvoie ce qui a réellement changé, pour
  * que l'interface n'annonce pas un soin qui n'a pas eu lieu.

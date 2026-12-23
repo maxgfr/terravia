@@ -28,6 +28,7 @@ import {
   tailleTerradex,
   tempsJoue,
   typesDesBadges,
+  objetUtileA,
   utiliserObjetSur,
 } from '../game/state.ts';
 import { exporterCreature, exporterPartie, nomFichier } from '../save/serialize.ts';
@@ -468,7 +469,7 @@ export class SceneMenu implements Scene {
     // On applique sur la première créature que l'objet peut réellement aider : proposer
     // une cible qui n'en a pas besoin gaspillerait l'objet.
     const cible = jeu.state.equipe.find(
-      (membre) => utiliserObjetSurEssai(choisi.item, membre),
+      (membre) => objetUtileA(choisi.item, membre),
     );
     if (!cible) {
       jeu.dialogue.dire(jeu.t('menu.vide'));
@@ -1100,14 +1101,4 @@ export class SceneMenu implements Scene {
       jeu.peintre.texte(ligne, 18, VIRTUAL_HEIGHT - 40 + index * 11, { couleur: COULEURS.texteAttenue });
     });
   }
-}
-
-/** Vrai si l'objet aurait un effet sur cette créature — sans le consommer. */
-function utiliserObjetSurEssai(item: keyof typeof ITEMS, cible: CreatureInstance): boolean {
-  const effet = ITEMS[item].effet;
-  if (effet.kind === 'soin') return cible.pv > 0 && cible.pv < pvMax(cible);
-  if (effet.kind === 'guerison') {
-    return cible.statut !== null && (effet.statut === 'tout' || effet.statut === cible.statut);
-  }
-  return false;
 }

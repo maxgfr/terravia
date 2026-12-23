@@ -3879,5 +3879,22 @@ describe('rules a player can run into', () => {
     press(banc, 'sud', 'valider'); // the second creature
     expect(scene.state.tour, 'the foe gets its turn').toBe(before + 1);
   });
+
+  it('keeps an item that would do nothing in battle', () => {
+    const banc = benchWith([{ species: 'folianz', level: 20 }]);
+    banc.jeu.state.inventaire = { potion: 2 };
+    pushBattle(banc, 'sauvage', [{ species: 'mulotin', level: 5 }]);
+    skipLines(banc);
+    banc.jeu.state.equipe[0]!.pv = pvMax(banc.jeu.state.equipe[0]!);
+
+    press(banc, 'est', 'valider', 'valider'); // Bag, then the potion
+    expect(quantite(banc.jeu.state, 'potion')).toBe(2);
+    expect(line(banc)).toBe(banc.jeu.t('combat.efficace.immune'));
+
+    skipLines(banc);
+    banc.jeu.state.equipe[0]!.pv = 5;
+    press(banc, 'valider');
+    expect(quantite(banc.jeu.state, 'potion'), 'a useful one is spent').toBe(1);
+  });
   // <next>
 });
