@@ -51,6 +51,10 @@ function actionOf(event: KeyboardEvent): ActionJeu | undefined {
   return event.key?.toLowerCase() === 'm' ? 'menu' : TOUCHES[event.code];
 }
 
+function inDialog(event: KeyboardEvent): boolean {
+  return Boolean((event.target as Element | null)?.closest?.('dialog'));
+}
+
 /** Position dans le repère virtuel du jeu, celui dans lequel les scènes dessinent. */
 export interface Point {
   readonly x: number;
@@ -118,6 +122,8 @@ export function creerEntrees(hote: HTMLElement, cible?: CiblePointeur): Entrees 
     // mappés : sans ce filtre, Cmd+S, Cmd+D et Ctrl+A étaient purement et simplement
     // annulés dans la page.
     if (evenement.ctrlKey || evenement.metaKey || evenement.altKey) return;
+    // What is typed in a text field is text.
+    if (inDialog(evenement)) return;
     const action = actionOf(evenement);
     if (!action) return;
     // On a focused touch button, Enter and Space press that button and not « confirm ».
@@ -135,7 +141,8 @@ export function creerEntrees(hote: HTMLElement, cible?: CiblePointeur): Entrees 
     if (evenement.key === 'Meta') actives.clear();
     const action = actionOf(evenement);
     if (!action) return;
-    evenement.preventDefault();
+    // The key that opened the field is released inside it: it is let go all the same.
+    if (!inDialog(evenement)) evenement.preventDefault();
     desactiver(action);
   };
 

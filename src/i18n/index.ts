@@ -23,6 +23,9 @@ const FR = {
   'titre.seedLibre': 'Cette seed décide du monde entier. Notez-la pour y revenir.',
   'titre.autreSeed': 'Tirer une autre seed',
   'titre.commencer': 'Commencer',
+  'titre.saisirSeed': 'Entrer une seed reçue',
+  'titre.seedRecue': 'Seed du monde à rejoindre, par exemple brume-3f7a',
+  'titre.valider': 'Valider',
   'titre.retour': 'Échap : retour',
 
   // ── Choix du starter ───────────────────────────────────────────────────────
@@ -395,6 +398,9 @@ const EN: Record<CleTexte, string> = {
   'titre.seedLibre': 'This seed decides the whole world. Note it down to come back.',
   'titre.autreSeed': 'Roll another seed',
   'titre.commencer': 'Begin',
+  'titre.saisirSeed': 'Enter a shared seed',
+  'titre.seedRecue': 'Seed of the world to join, such as brume-3f7a',
+  'titre.valider': 'Confirm',
   'titre.retour': 'Escape: back',
 
   'depart.question': 'Three creatures are waiting. Which one comes with you?',

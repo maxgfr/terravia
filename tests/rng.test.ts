@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { hashString, makeRng, makeSeedText, rngFor, seedValue, subSeed } from '../src/core/rng.ts';
+import {
+  SEED_MAX_LENGTH,
+  hashString,
+  makeRng,
+  makeSeedText,
+  normalizeSeedText,
+  rngFor,
+  seedValue,
+  subSeed,
+} from '../src/core/rng.ts';
 
 describe('rng', () => {
   it('produit la même suite pour la même seed', () => {
@@ -97,5 +106,18 @@ describe('seeds lisibles', () => {
       const text = makeSeedText(i / 200);
       expect(text).toMatch(/^[a-z]+-[0-9a-f]{4}$/);
     }
+  });
+});
+
+describe('a seed typed by hand', () => {
+  it('names the same world whatever the case, the spaces and the accents', () => {
+    for (const typed of ['brume-3f7a', ' Brume 3F7A ', 'BRÜME—3f7a', 'brume_3f7a']) {
+      expect(normalizeSeedText(typed), typed).toBe('brume-3f7a');
+    }
+  });
+
+  it('keeps nothing of what is not a seed, and stays short', () => {
+    expect(normalizeSeedText(' !? ')).toBe('');
+    expect(normalizeSeedText('a'.repeat(200)).length).toBe(SEED_MAX_LENGTH);
   });
 });

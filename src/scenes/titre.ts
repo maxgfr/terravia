@@ -5,7 +5,7 @@
  * une seed est la façon de partager un monde, et l'écran doit le rendre évident.
  */
 
-import { makeSeedText } from '../core/rng.ts';
+import { SEED_MAX_LENGTH, makeSeedText, normalizeSeedText } from '../core/rng.ts';
 import { VIRTUAL_HEIGHT, VIRTUAL_WIDTH } from '../core/viewport.ts';
 import { STARTER_IDS, SPECIES, type SpeciesId } from '../data/species.ts';
 import { creerCreature } from '../game/creature.ts';
@@ -14,6 +14,7 @@ import { accueillirCreature, creerPartie, poserDrapeau, prochainIdentifiant } fr
 import { chargerDepuisTexte } from '../save/serialize.ts';
 import { choisirFichier, lireSauvegardeLocale } from '../save/storage.ts';
 import { COULEURS } from '../ui/draw.ts';
+import { askText } from '../ui/saisie.ts';
 import { viser, type Colonne } from '../ui/liste.ts';
 import { type CleTexte } from '../i18n/index.ts';
 import { SceneAide } from './aide.ts';
@@ -21,6 +22,9 @@ import { SceneEncyclopedie } from './encyclopedie.ts';
 import { entrerDansLaPartie, traiterImport } from './partie.ts';
 
 type Ecran = 'accueil' | 'seed' | 'starter';
+
+/** The rows of the seed screen, in the order they are drawn. */
+const OPTIONS_SEED = ['titre.autreSeed', 'titre.commencer', 'titre.saisirSeed'] as const satisfies readonly CleTexte[];
 
 export class SceneTitre implements Scene {
   readonly nom = 'titre';
@@ -157,8 +161,7 @@ export class SceneTitre implements Scene {
   }
 
   private choixSeed(jeu: Jeu): void {
-    // Deux entrées : retirer une nouvelle seed, ou commencer avec celle affichée.
-    this.naviguer(jeu, 2);
+    this.naviguer(jeu, OPTIONS_SEED.length);
     if (jeu.entrees.pressee('annuler')) {
       this.ecran = 'accueil';
       this.selection = 0;
@@ -169,16 +172,34 @@ export class SceneTitre implements Scene {
       largeur: VIRTUAL_WIDTH - 40,
       y: 89 + this.hauteurTexteSeed(jeu),
       pas: 14,
-      lignes: 2,
+      lignes: OPTIONS_SEED.length,
     };
     if (!this.validee(jeu, colonne)) return;
-    if (this.selection === 0) {
-      this.seedProposee = makeSeedText(jeu.rng.next());
-      return;
+    switch (OPTIONS_SEED[this.selection]) {
+      case 'titre.autreSeed':
+        this.seedProposee = makeSeedText(jeu.rng.next());
+        return;
+      case 'titre.saisirSeed':
+        void this.typeSeed(jeu);
+        return;
     }
     jeu.chargerPartie(creerPartie(this.seedProposee, jeu.langue));
     this.ecran = 'starter';
     this.selection = 0;
+  }
+
+  /** Takes the seed someone shared. The cursor moves to « Begin », which is what comes next. */
+  private async typeSeed(jeu: Jeu): Promise<void> {
+    const typed = await askText({
+      label: jeu.t('titre.seedRecue'),
+      confirm: jeu.t('titre.valider'),
+      cancel: jeu.t('menu.retour'),
+      maxLength: SEED_MAX_LENGTH,
+    });
+    const seed = normalizeSeedText(typed ?? '');
+    if (seed === '') return;
+    this.seedProposee = seed;
+    this.selection = OPTIONS_SEED.indexOf('titre.commencer');
   }
 
   /** Le trio de cette seed. Le monde en décide, l'écran ne fait que le montrer. */
@@ -311,7 +332,7 @@ export class SceneTitre implements Scene {
     // panneau s'adapte à la hauteur réelle, quelle que soit la langue.
     const hauteurTexte = this.hauteurTexteSeed(jeu);
 
-    peintre.panneau(marge, 62, largeurPanneau, hauteurTexte + 58);
+    peintre.panneau(marge, 62, largeurPanneau, hauteurTexte + 30 + OPTIONS_SEED.length * 14);
     peintre.texteCentreBloc(jeu.t('titre.seedLibre'), VIRTUAL_WIDTH / 2, 70, largeurPanneau - 20, {
       couleur: COULEURS.texteAttenue,
     });
@@ -319,12 +340,11 @@ export class SceneTitre implements Scene {
       couleur: COULEURS.texteAccent,
     });
 
-    const options = [jeu.t('titre.autreSeed'), jeu.t('titre.commencer')];
-    options.forEach((libelle, index) => {
+    OPTIONS_SEED.forEach((cle, index) => {
       const y = 92 + hauteurTexte + index * 14;
       const choisi = index === this.selection;
       if (choisi) peintre.texte('▶', marge + 14, y, { couleur: COULEURS.selection });
-      peintre.texte(libelle, marge + 26, y, { couleur: choisi ? COULEURS.texteAccent : COULEURS.texte });
+      peintre.texte(jeu.t(cle), marge + 26, y, { couleur: choisi ? COULEURS.texteAccent : COULEURS.texte });
     });
     peintre.texteCentre(jeu.t('titre.retour'), VIRTUAL_WIDTH / 2, VIRTUAL_HEIGHT - 16, {
       couleur: COULEURS.texteAttenue,

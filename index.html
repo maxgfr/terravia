@@ -134,6 +134,43 @@
         padding: 2rem;
       }
 
+      /* The field where a shared seed is typed. Sixteen pixels: below that, iOS zooms in on
+         the field and the page does not come back. */
+      .saisie {
+        margin: auto;
+        max-width: min(24rem, calc(100vw - 2rem));
+        padding: 1rem;
+        border: 2px solid #e0a03c;
+        border-radius: 8px;
+        background: #f4f1e6;
+        color: #2b2b33;
+        font-size: 16px;
+      }
+      .saisie::backdrop {
+        background: rgba(11, 15, 20, 0.72);
+      }
+      .saisie input {
+        display: block;
+        width: 100%;
+        margin: 0.5rem 0 1rem;
+        padding: 0.6rem;
+        font: inherit;
+        color: inherit;
+        background: #fff;
+        border: 1px solid #6d6a7a;
+        border-radius: 4px;
+      }
+      .saisie button {
+        min-height: 44px;
+        margin-right: 0.5rem;
+        padding: 0 1rem;
+        font: inherit;
+        color: inherit;
+        background: #fff;
+        border: 1px solid #6d6a7a;
+        border-radius: 4px;
+      }
+
       /* Contrôles tactiles.
          Ils vivent dans le DOM, pas sur le canvas : ils profitent ainsi de la taille
          réelle de l'écran plutôt que de la résolution virtuelle de 320 pixels, et

@@ -31,8 +31,9 @@ stand in your way and what each champion specialises in, and which three creatur
 get to choose from. Terrain, contents and every character's position follow. What the
 seed does *not* touch are the invariants that keep a run playable — a hamlet to start
 in, a village to restock at, arenas spaced far enough apart to grow between them, and a
-starting region that never counters the creature you picked. Sharing a seed shares an
-adventure, not a backdrop.
+starting region that never counters the creature you picked. The pause menu shows the seed
+of a game, and « New game » takes one a friend sent you: sharing a seed shares an adventure,
+not a backdrop.
 
 **A save file is a few kilobytes.** Because the world rebuilds itself from the seed, a
 save holds only the seed and your state: position, team, storage, bag, progress. Not a
@@ -115,7 +116,7 @@ Dropping a file on the page stays permissive and sorts the two out on its own.
 
 ## Tests
 
-351 tests, run in continuous integration before every deploy. The useful ones don't check
+The tests run in continuous integration before every deploy. The useful ones don't check
 details, they check **invariants** — which matters more now that the world itself varies:
 
 - no seed produces a region whose exit is unreachable — verified across 60 seeds;

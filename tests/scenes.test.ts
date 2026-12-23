@@ -4084,5 +4084,36 @@ describe('rules a player can run into', () => {
     await old.agir('valider', 2);
     expect(old.jeu.state.joueur.pieces).toBe(4242);
   });
-  // <next>
+
+  it('starts the world of a seed typed by the player', async () => {
+    const banc = creerBanc('en');
+    const made: Record<string, unknown>[] = [];
+    const original = document.createElement;
+    // Enough of a page for the dialog: the last input made receives the text, « ok » closes.
+    (document as unknown as Record<string, unknown>).createElement = (tag: string) => {
+      if (tag === 'canvas') return original.call(document, 'canvas');
+      const element = Object.assign(new EventTarget(), {
+        tag, value: '', returnValue: '', append: () => undefined, remove: () => undefined,
+        showModal: () => undefined, focus: () => undefined,
+      }) as unknown as Record<string, unknown>;
+      made.push(element);
+      return element;
+    };
+    (document as unknown as Record<string, unknown>).body = { append: () => undefined };
+
+    try {
+      banc.jeu.pousser(new SceneTitre('silex-0001'));
+      await banc.agir('valider', 2); // New game
+      await banc.agir('nord', 1); // from the first row to the last one
+      await banc.agir('valider', 2); // Enter a shared seed
+      made.find((element) => element['tag'] === 'input')!['value'] = ' Brume 3F7A ';
+      const dialog = made.find((element) => element['tag'] === 'dialog')!;
+      dialog['returnValue'] = 'ok';
+      (dialog as unknown as EventTarget).dispatchEvent(new Event('close'));
+      await banc.agir('valider', 5); // the cursor is already on Begin
+    } finally {
+      (document as unknown as Record<string, unknown>).createElement = original;
+    }
+    expect(banc.jeu.state.seedText).toBe('brume-3f7a');
+  });
 });

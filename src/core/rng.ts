@@ -129,6 +129,23 @@ export function seedValue(seedText: string): number {
   return hashString(seedText.trim().toLowerCase());
 }
 
+/** Longest seed a player can type: it has to fit in the title of the pause menu. */
+export const SEED_MAX_LENGTH = 24;
+
+/**
+ * A seed as a player types it, brought back to the shape the game writes: a friend's
+ * « Brume 3F7A » is the world of « brume-3f7a ». Empty when nothing usable is left.
+ */
+export function normalizeSeedText(typed: string): string {
+  return typed
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .slice(0, SEED_MAX_LENGTH)
+    .replace(/^-+|-+$/g, '');
+}
+
 /** Fabrique une seed lisible à partir d'une source d'entropie (0 à 1). */
 export function makeSeedText(entropy: number): string {
   const value = Math.floor(entropy * 0xffffffff) >>> 0;
