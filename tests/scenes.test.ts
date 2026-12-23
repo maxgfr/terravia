@@ -3928,5 +3928,18 @@ describe('rules a player can run into', () => {
     expect(line(banc)).toBe(banc.jeu.t('monde.sacPlein'));
     expect(banc.jeu.state.joueur.pieces).toBe(800);
   });
+
+  it('shows the picked item of a bag longer than the screen', async () => {
+    const banc = benchWith([{ species: 'folianz', level: 20 }]);
+    banc.jeu.state.inventaire = Object.fromEntries(ITEM_IDS.map((id) => [id, 1]));
+    banc.jeu.pousser(new SceneMenu());
+    await ouvrirEntreeRacine(banc, 'menu.sac');
+    for (const { item } of sacTrie(banc.jeu.state)) {
+      textesDessines = [];
+      banc.trame();
+      expect(textesDessines.map((text) => text.trim())).toContain(ITEMS[item].nom.en);
+      press(banc, 'sud');
+    }
+  });
   // <next>
 });

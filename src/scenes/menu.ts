@@ -448,12 +448,20 @@ export class SceneMenu implements Scene {
       this.aller('racine');
       return;
     }
+    // The bag holds up to twelve kinds and the smallest screen draws eight: the list follows
+    // the cursor, otherwise the last ones, key items first, were picked without being seen.
+    const lignes = lignesSac();
+    this.defilement = Math.min(
+      Math.max(this.selection - lignes + 1, Math.min(this.defilement, this.selection)),
+      Math.max(0, objets.length - lignes),
+    );
     const colonne: Colonne = {
       x: 14,
       largeur: VIRTUAL_WIDTH - 30,
       y: 29,
       pas: 13,
-      lignes: Math.min(objets.length, lignesSac()),
+      lignes: Math.min(objets.length - this.defilement, lignes),
+      depuis: this.defilement,
     };
     if (!this.validee(jeu, colonne)) return;
 
@@ -988,8 +996,9 @@ export class SceneMenu implements Scene {
     // La description de l'objet sélectionné occupe le bas du cadre : les lignes se
     // comptent sur ce qui reste au-dessus.
     const hauteurDescription = HAUTEUR_DESCRIPTION_SAC;
-    objets.slice(0, lignesSac()).forEach((entree, index) => {
-      const y = 32 + index * 13;
+    objets.slice(this.defilement, this.defilement + lignesSac()).forEach((entree, ligne) => {
+      const index = this.defilement + ligne;
+      const y = 32 + ligne * 13;
       jeu.peintre.icone(entree.item, 26, y - 4);
       this.ligne(jeu, `   ${jeu.nomObjet(entree.item)}`, y, index === this.selection, `× ${entree.nombre}`);
     });
