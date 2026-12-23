@@ -3963,5 +3963,47 @@ describe('rules a player can run into', () => {
     expect(banc.jeu.state.equipe[0]!.speciesId).toBe(SPECIES.folianz.evolution!.vers);
     expect(banc.jeu.state.progression.terradexCaptures).toContain(SPECIES.folianz.evolution!.vers);
   });
+
+  /** Plays the recoil move of a creature at one point of life, until both creatures are down. */
+  function fallTogether(banc: Banc): void {
+    const mine = banc.jeu.state.equipe[0]!;
+    mine.moves = [{ id: 'elanTemeraire', pp: 20 }];
+    mine.pv = 1;
+    for (const foe of banc.jeu.state.combat!.adversaires) foe.moves = [{ id: 'cri', pp: 40 }];
+    for (let i = 0; i < 200 && mine.pv > 0; i++) press(banc, banc.jeu.dialogue.actif ? 'annuler' : 'valider');
+    expect(mine.pv).toBe(0);
+  }
+
+  it('replaces a creature that fell together with its opponent', () => {
+    const banc = benchWith([
+      { species: 'mulotin', level: 40 },
+      { species: 'folianz', level: 10 },
+    ]);
+    pushBattle(banc, 'dresseur', [
+      { species: 'plumelle', level: 4 },
+      { species: 'plumelle', level: 4 },
+    ]);
+    skipLines(banc);
+    fallTogether(banc);
+    skipLines(banc);
+
+    const scene = banc.jeu.sommet as unknown as { indexJoueur: number; indexAdverse: number };
+    expect(scene.indexAdverse).toBe(1);
+    expect(banc.jeu.state.equipe[0]!.pv, 'it stays down').toBe(0);
+    expect(scene.indexJoueur, 'the one still standing is on the field').toBe(1);
+  });
+
+  it('brings a team that fell with its last opponent back to safety', () => {
+    const banc = benchWith([{ species: 'mulotin', level: 40 }]);
+    banc.jeu.state.joueur.refuge = { regionIndex: 0, x: 7, y: 9 };
+    pushBattle(banc, 'sauvage', [{ species: 'plumelle', level: 4 }]);
+    skipLines(banc);
+    fallTogether(banc);
+    for (let i = 0; i < 400 && banc.jeu.sommet?.nom === 'combat'; i++) press(banc, 'annuler');
+
+    expect(banc.jeu.sommet?.nom).toBe('overworld');
+    expect(banc.jeu.state.equipe[0]!.pv).toBe(pvMax(banc.jeu.state.equipe[0]!));
+    expect(banc.jeu.state.joueur).toMatchObject({ x: 7, y: 9 });
+  });
   // <next>
 });

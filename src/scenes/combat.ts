@@ -901,7 +901,11 @@ export class SceneCombat implements Scene {
         // Une créature fraîche entre en face : c'est le seul moment où changer ne coûte
         // rien, et donc le seul où la question vaut d'être posée. Elle attend la fin des
         // répliques d'entrée — `jouer` tient déjà la file, on ne peut pas la doubler.
-        this.changementOffert = equipeDebout(jeu.state).length > 1;
+        // Recoil or poison may have taken ours down in the same turn: it is then replaced, or
+        // the battle is lost, before anything is offered.
+        const tombee = this.creatureJoueur.pv <= 0;
+        if (tombee) this.state.issue = 'joueurKo';
+        this.changementOffert = !tombee && equipeDebout(jeu.state).length > 1;
         this.jouer(jeu, evenementsEntree(this.state, 'adversaire'));
       });
       return;
@@ -931,7 +935,11 @@ export class SceneCombat implements Scene {
       }
     }
 
-    this.apprendreEnsuite(jeu, gagnante, aChoisir, () => jeu.retirer());
+    // Winning with the last creature down is still being left without a team.
+    this.apprendreEnsuite(jeu, gagnante, aChoisir, () => {
+      if (equipeDebout(jeu.state).length === 0) this.defaite(jeu);
+      else jeu.retirer();
+    });
   }
 
   /**
@@ -994,7 +1002,11 @@ export class SceneCombat implements Scene {
       return;
     }
 
-    // Défaite : on soigne tout et on ramène au dernier lieu sûr, sans perdre la partie.
+    this.defaite(jeu);
+  }
+
+  /** Défaite : on soigne tout et on ramène au dernier lieu sûr, sans perdre la partie. */
+  private defaite(jeu: Jeu): void {
     jeu.dialogue.dire(jeu.t('combat.defaite'), jeu.t('combat.retourBourg'));
     jeu.dialogue.puis(() => {
       soignerEquipe(jeu.state);

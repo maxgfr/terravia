@@ -156,7 +156,9 @@ export function gagnerExperience(instance: CreatureInstance, montant: number): G
   // Les PV suivent l'enveloppe dans les deux sens : la laisser rétrécir sans corriger les
   // PV courants produirait un `pv > pvMax` que rien ne rattraperait avant la sauvegarde.
   const pvMaxApres = pvMax(instance);
-  if (pvMaxApres !== pvMaxAvant) instance.pv = Math.max(0, Math.min(instance.pv + pvMaxApres - pvMaxAvant, pvMaxApres));
+  // A creature that fell with its opponent stays down: a level does not bring it back.
+  if (instance.pv > 0 && pvMaxApres !== pvMaxAvant)
+    instance.pv = Math.max(0, Math.min(instance.pv + pvMaxApres - pvMaxAvant, pvMaxApres));
 
   const nouvellesAttaques: MoveId[] = [];
   if (niveauApres > niveauAvant) {
@@ -206,7 +208,7 @@ export function evoluer(instance: CreatureInstance, vers: SpeciesId): CreatureIn
 
   // Les PV suivent la nouvelle enveloppe : une créature à mi-vie le reste.
   const ratio = pvMaxAvant > 0 ? instance.pv / pvMaxAvant : 1;
-  evolue.pv = Math.max(1, Math.round(pvMax(evolue) * ratio));
+  evolue.pv = instance.pv > 0 ? Math.max(1, Math.round(pvMax(evolue) * ratio)) : 0;
   return evolue;
 }
 
