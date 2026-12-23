@@ -189,6 +189,9 @@ const FR = {
   'a11y.touche.annuler': 'Retour',
   'a11y.touche.valider': 'Valider',
   'boot.echec': 'Terravia n’a pas pu démarrer.',
+  'boot.tropLong': 'Le chargement de {nom} a pris trop de temps. Vérifiez la connexion, puis rechargez la page.',
+  'boot.introuvable': 'Le fichier {nom} n’a pas pu être chargé. Rechargez la page.',
+  'boot.canvas': 'Ce navigateur ne sait pas dessiner le jeu (canvas 2D indisponible).',
 
   // ── Combat ─────────────────────────────────────────────────────────────────
   'combat.sauvage': 'Un {nom} sauvage surgit !',
@@ -549,6 +552,9 @@ const EN: Record<CleTexte, string> = {
   'a11y.touche.annuler': 'Back',
   'a11y.touche.valider': 'Confirm',
   'boot.echec': 'Terravia could not start.',
+  'boot.tropLong': 'Loading {nom} took too long. Check the connection, then reload the page.',
+  'boot.introuvable': 'The file {nom} could not be loaded. Reload the page.',
+  'boot.canvas': 'This browser cannot draw the game (no 2D canvas).',
 
   'combat.sauvage': 'A wild {nom} appears!',
   'combat.dresseur': '{dresseur} wants to battle!',

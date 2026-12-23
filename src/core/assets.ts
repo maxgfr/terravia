@@ -11,6 +11,7 @@
  */
 
 import type { CharacterId } from '../world/characterIds.ts';
+import { BootError } from '../i18n/boot.ts';
 import type { SpeciesId } from '../data/species.ts';
 import type { TileId } from '../world/tiles.ts';
 
@@ -88,7 +89,7 @@ const DELAI_CHARGEMENT_MS = 20_000;
 
 function avecDelai<T>(promesse: Promise<T>, nom: string): Promise<T> {
   return new Promise<T>((resoudre, rejeter) => {
-    const minuterie = setTimeout(() => rejeter(new Error(`Chargement trop long : ${nom}`)), DELAI_CHARGEMENT_MS);
+    const minuterie = setTimeout(() => rejeter(new BootError('boot.tropLong', { nom })), DELAI_CHARGEMENT_MS);
     promesse.then(resoudre, rejeter).finally(() => clearTimeout(minuterie));
   });
 }
@@ -99,7 +100,7 @@ function chargerImage(nom: string): Promise<HTMLImageElement> {
       const image = new Image();
       image.decoding = 'async';
       image.addEventListener('load', () => resoudre(image));
-      image.addEventListener('error', () => rejeter(new Error(`Planche introuvable : ${nom}`)));
+      image.addEventListener('error', () => rejeter(new BootError('boot.introuvable', { nom })));
       image.src = `${racine()}${nom}`;
     }),
     nom,
@@ -108,7 +109,7 @@ function chargerImage(nom: string): Promise<HTMLImageElement> {
 
 async function chargerJson<T>(nom: string): Promise<T> {
   const reponse = await avecDelai(fetch(`${racine()}${nom}`), nom);
-  if (!reponse.ok) throw new Error(`Métadonnées introuvables : ${nom}`);
+  if (!reponse.ok) throw new BootError('boot.introuvable', { nom });
   return (await reponse.json()) as T;
 }
 

@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { chargerAssets } from '../src/core/assets.ts';
+import { bootMessage } from '../src/i18n/boot.ts';
 import { CHARSET } from '../tools/art/font.ts';
 import { LANGUES, catalogue, clesTextes, estCleConnue, traduire } from '../src/i18n/index.ts';
 import { LANGUE_PAR_DEFAUT, langueParDefaut } from '../src/i18n/preference.ts';
@@ -110,5 +112,23 @@ describe('catalogue de traductions', () => {
     for (const statut of ['brulure', 'poison']) {
       expect(estCleConnue(`combat.souffre.${statut}`), statut).toBe(true);
     }
+  });
+});
+
+describe('a game that cannot start', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('gives the cause in the language of the player', async () => {
+    vi.stubGlobal(
+      'Image',
+      class extends EventTarget {
+        set src(_address: string) {
+          queueMicrotask(() => this.dispatchEvent(new Event('error')));
+        }
+      },
+    );
+    const failure: unknown = await chargerAssets().catch((error: unknown) => error);
+    expect(bootMessage('en', failure)).toContain('The file font.png could not be loaded.');
+    expect(bootMessage('fr', failure)).toContain('Le fichier font.png n’a pas pu être chargé.');
   });
 });

@@ -18,7 +18,7 @@ import { SceneTitre } from './scenes/titre.ts';
 import { traiterImport } from './scenes/partie.ts';
 import { Peintre } from './ui/draw.ts';
 import { appliquerLangueAuDocument, langueParDefaut } from './i18n/preference.ts';
-import { traduire } from './i18n/index.ts';
+import { bootMessage } from './i18n/boot.ts';
 
 /**
  * Le voile de démarrage, retenu dès le chargement.
@@ -45,9 +45,7 @@ function afficherErreur(message: string): void {
 
 /** La phrase d'échec, dans la langue du joueur, même si le jeu n'a jamais démarré. */
 function messageDechec(erreur: unknown): string {
-  const detail = erreur instanceof Error ? erreur.message : String(erreur);
-  const langue = langueParDefaut(lireLanguePreferee());
-  return `${traduire(langue, 'boot.echec')}\n${detail}`;
+  return bootMessage(langueParDefaut(lireLanguePreferee()), erreur);
 }
 
 /**

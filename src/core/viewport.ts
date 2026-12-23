@@ -17,6 +17,8 @@
  * vivantes, une réaffectation ici se propage à tous les appelants.
  */
 
+import { BootError } from '../i18n/boot.ts';
+
 export const TILE_SIZE = 16;
 
 /**
@@ -95,7 +97,7 @@ export function createViewport(host: HTMLElement): Viewport {
   canvas.setAttribute('role', 'img');
 
   const ctx = canvas.getContext('2d', { alpha: false });
-  if (!ctx) throw new Error("Le canvas 2D n'est pas disponible dans ce navigateur.");
+  if (!ctx) throw new BootError('boot.canvas');
   ctx.imageSmoothingEnabled = false;
 
   host.appendChild(canvas);
