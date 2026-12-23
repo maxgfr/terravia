@@ -75,6 +75,12 @@ export type Validation<T> =
   | { readonly ok: true; readonly valeur: T; readonly avertissements: readonly MotifValidation[] }
   | { readonly ok: false; readonly raison: MotifValidation };
 
+/**
+ * Creatures accepted in storage. The game sets no limit of its own, so this is only a guard
+ * against an absurd file: it must stay far above what a long game can catch.
+ */
+const RESERVE_MAX = 5000;
+
 class ErreurValidation extends Error {
   // Champ déclaré puis affecté, et non propriété de paramètre : Node exécute le
   // TypeScript du dépôt en mode « strip-only », qui refuse `constructor(readonly x)`.
@@ -276,7 +282,7 @@ export function validerPartie(brut: unknown): Validation<SaveFile> {
     if (equipeBrute.length === 0) echouer('sauvegarde.motif.equipeVide');
     if (equipeBrute.length > 6) echouer('sauvegarde.motif.equipeTrop');
     const reserveBrute = tableau(document.reserve ?? [], 'reserve');
-    if (reserveBrute.length > 300) echouer('sauvegarde.motif.reserveTrop');
+    if (reserveBrute.length > RESERVE_MAX) echouer('sauvegarde.motif.reserveTrop', { max: RESERVE_MAX });
 
     const equipe = equipeBrute.map((valeur, index) => creature(valeur, `equipe[${index}]`));
     const reserve = reserveBrute.map((valeur, index) => creature(valeur, `reserve[${index}]`));

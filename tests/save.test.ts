@@ -7,7 +7,7 @@ import { makeRng } from '../src/core/rng.ts';
 function rendu(motif: MotifValidation, langue: Langue = 'fr'): string {
   return rendreMotif(langue, motif);
 }
-import { creerCreature } from '../src/game/creature.ts';
+import { creerCreature, gagnerExperience } from '../src/game/creature.ts';
 import {
   accueillirCreature,
   acheter,
@@ -525,5 +525,27 @@ describe('the game never writes a save it then refuses', () => {
     const loaded = chargerDepuisTexte(JSON.stringify(signer(document)));
     expect(loaded.ok ? null : rendu(loaded.raison, 'en')).toBeNull();
     if (loaded.ok) expect(loaded.valeur.state.horloge.minutes).toBe(0);
+  });
+
+  it('loads a storage of more than three hundred creatures', () => {
+    const state = partieAvancee();
+    const rng = makeRng(7);
+    while (state.reserve.length < 320) {
+      accueillirCreature(
+        state,
+        creerCreature(rng, { uid: prochainIdentifiant(state), speciesId: 'mulotin', niveau: 5, origine: 'x' }),
+      );
+    }
+    const loaded = chargerDepuisTexte(JSON.stringify(exporterPartie(state, HORODATAGE)));
+    expect(loaded.ok ? null : rendu(loaded.raison, 'en')).toBeNull();
+  });
+
+  it('loads a game whose level 100 creature went on winning', () => {
+    const state = partieAvancee();
+    const veteran = creerCreature(makeRng(3), { uid: 'c900', speciesId: 'mulotin', niveau: 100, origine: 'x' });
+    state.equipe[0] = veteran;
+    for (let battle = 0; battle < 800; battle++) gagnerExperience(veteran, 3000);
+    const loaded = chargerDepuisTexte(JSON.stringify(exporterPartie(state, HORODATAGE)));
+    expect(loaded.ok ? null : rendu(loaded.raison, 'en')).toBeNull();
   });
 });

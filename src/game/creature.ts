@@ -142,7 +142,10 @@ export function gagnerExperience(instance: CreatureInstance, montant: number): G
   const niveauAvant = instance.niveau;
   const pvMaxAvant = pvMax(instance);
 
-  instance.xp += Math.max(0, Math.round(montant));
+  // Past level 100 there is nothing left to earn. Without this ceiling the total kept growing
+  // until the save validation refused the whole game.
+  const plafond = Math.max(instance.xp, experienceForLevel(100, species.croissance));
+  instance.xp = Math.min(plafond, instance.xp + Math.max(0, Math.round(montant)));
   // Un niveau ne redescend jamais. La borne compte : une évolution peut changer de courbe
   // de croissance, et la même expérience se relit alors plus bas sur la nouvelle courbe.
   // `evoluer` réancre l'expérience pour que le cas ne se présente pas, mais une
