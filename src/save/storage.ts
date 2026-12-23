@@ -68,8 +68,20 @@ export function telecharger(document_: unknown, nom: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+/**
+ * Waits until the browser accepts that the player asked for something.
+ *
+ * The canvas answers when a finger lands, and a touch only counts as a gesture when the finger
+ * leaves: the file picker and the clipboard were refused, without a word, on the first tap.
+ */
+function userGesture(): Promise<void> {
+  if (navigator.userActivation?.isActive !== false) return Promise.resolve();
+  return new Promise((resolve) => window.addEventListener('pointerup', () => resolve(), { once: true }));
+}
+
 /** Ouvre le sélecteur de fichiers et rend le contenu du fichier choisi. */
-export function choisirFichier(): Promise<string | null> {
+export async function choisirFichier(): Promise<string | null> {
+  await userGesture();
   return new Promise((resoudre) => {
     const entree = document.createElement('input');
     entree.type = 'file';
@@ -80,6 +92,10 @@ export function choisirFichier(): Promise<string | null> {
       entree.remove();
       if (!fichier) return resoudre(null);
       void fichier.text().then(resoudre).catch(() => resoudre(null));
+    });
+    entree.addEventListener('cancel', () => {
+      entree.remove();
+      resoudre(null);
     });
     // Un sélecteur annulé ne déclenche pas d'événement fiable partout : on ne bloque
     // donc rien, l'appelant reste utilisable si la promesse ne se résout jamais.
@@ -116,6 +132,7 @@ export function installerDepotFichier(surFichier: (contenu: string) => void): ()
 /** Lit le presse-papiers, quand le navigateur l'autorise. */
 export async function lirePressePapiers(): Promise<string | null> {
   try {
+    await userGesture();
     return await navigator.clipboard.readText();
   } catch {
     return null;
