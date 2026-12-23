@@ -3848,5 +3848,36 @@ describe('rules a player can run into', () => {
     }
     expect(lines.join(' | ')).toContain(MOVES.lutte.nom.en);
   });
+
+  it('makes a later switch cost the turn once the free one was turned down', async () => {
+    const banc = benchWith([
+      { species: 'folianz', level: 40 },
+      { species: 'mulotin', level: 40 },
+    ]);
+    pushBattle(banc, 'dresseur', [
+      { species: 'plumelle', level: 3 },
+      { species: 'plumelle', level: 3 },
+    ]);
+    skipLines(banc);
+    const scene = banc.jeu.sommet as unknown as { indexAdverse: number; state: { tour: number }; menu: string };
+    banc.jeu.state.equipe[0]!.moves = [{ id: 'chargeLourde', pp: 20 }];
+    // Beat the first foe, until the switch is offered.
+    for (let i = 0; i < 600 && line(banc) !== banc.jeu.t('combat.changerQuestion'); i++) {
+      banc.entrees.presser(banc.jeu.dialogue.actif ? 'annuler' : 'valider');
+      await banc.trameAsync();
+    }
+    expect(scene.indexAdverse).toBe(1);
+    await banc.agir('valider', 2); // reveal the question
+    await banc.agir('valider', 2); // « Yes »
+    expect(scene.menu).toBe('equipe');
+    press(banc, 'annuler'); // changed my mind
+    expect(scene.menu).toBe('racine');
+
+    const before = scene.state.tour;
+    press(banc, 'sud', 'valider'); // Team
+    expect(scene.menu).toBe('equipe');
+    press(banc, 'sud', 'valider'); // the second creature
+    expect(scene.state.tour, 'the foe gets its turn').toBe(before + 1);
+  });
   // <next>
 });

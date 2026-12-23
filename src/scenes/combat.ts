@@ -524,6 +524,8 @@ export class SceneCombat implements Scene {
     // Un remplacement imposé ne se referme pas : il n'y a rien derrière lui, la créature
     // précédente est à terre. Sortir du menu laisserait le combat sans combattant.
     if (jeu.entrees.pressee('annuler') && !this.remplacementForce) {
+      // Turning the offer down ends it: kept, it made any later switch free.
+      this.changementGratuit = false;
       this.allerAu('racine');
       return;
     }
