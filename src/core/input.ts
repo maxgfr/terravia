@@ -102,7 +102,8 @@ interface BoutonTactile {
 export function creerEntrees(hote: HTMLElement, cible?: CiblePointeur): Entrees {
   const actives = new Set<ActionJeu>();
   const nouvelles = new Set<ActionJeu>();
-  let tactile = false;
+  // Before the first input, what the device points with: a phone opens on the touch wording.
+  let tactile = window.matchMedia?.('(pointer: coarse)').matches ?? false;
   let pointeur: Point | null = null;
   let maintenu = false;
   let presse = false;

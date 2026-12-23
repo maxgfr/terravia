@@ -388,6 +388,20 @@ const FR = {
   'aide.deplacer': 'Flèches, ZQSD ou souris : se déplacer',
   'aide.action': 'Entrée, E ou clic : parler, choisir',
   'aide.fermer': 'Échap : fermer',
+
+  // The same lines for a player on the touch buttons: see `Jeu.t`.
+  'titre.retour.tactile': 'B : retour',
+  'aide.suite.tactile': 'A : suite · B : fermer',
+  'encyclopedie.aide.tactile': '◀ ▶ rayon · ▲ ▼ parcourir · B ou × : fermer',
+  'didacticiel.2.tactile':
+    'Marchez avec les flèches à l’écran, ou touchez l’endroit où aller. Parlez aux gens et lisez les panneaux avec A : plusieurs donnent de bons conseils.',
+  'didacticiel.3.tactile':
+    'Les hautes herbes sombres abritent des créatures sauvages. Ouvrez le menu avec le bouton à gauche de B pour votre équipe, votre sac et la carte.',
+  'didacticiel.4.tactile':
+    'Dans les bourgs et les villages, une soigneuse remet votre équipe sur pied gratuitement, et un marchand vend des prismes de capture. Parlez-leur avec A.',
+  'aide.deplacer.tactile': 'Flèches, ou touchez l’écran : se déplacer',
+  'aide.action.tactile': 'A, ou touchez : parler, choisir',
+  'aide.fermer.tactile': 'B : fermer',
 } as const;
 
 export type CleTexte = keyof typeof FR;
@@ -733,6 +747,19 @@ const EN: Record<CleTexte, string> = {
   'aide.deplacer': 'Arrows, WASD or mouse: move',
   'aide.action': 'Enter, E or click: talk, choose',
   'aide.fermer': 'Escape: close',
+
+  'titre.retour.tactile': 'B: back',
+  'aide.suite.tactile': 'A: next · B: close',
+  'encyclopedie.aide.tactile': '◀ ▶ shelf · ▲ ▼ browse · B or ×: close',
+  'didacticiel.2.tactile':
+    'Walk with the on-screen arrows, or tap the place to go. Talk to people and read signs with A: several of them give good advice.',
+  'didacticiel.3.tactile':
+    'The dark tall grass hides wild creatures. Open the menu with the button left of B for your team, your bag and the map.',
+  'didacticiel.4.tactile':
+    'In hamlets and villages a healer puts your party back on its feet for free, and a merchant sells capture prisms. Talk to them with A.',
+  'aide.deplacer.tactile': 'Arrows, or tap the screen: move',
+  'aide.action.tactile': 'A, or a tap: talk, choose',
+  'aide.fermer.tactile': 'B: close',
 };
 
 const CATALOGUES: Record<Langue, Record<CleTexte, string>> = { fr: FR, en: EN };

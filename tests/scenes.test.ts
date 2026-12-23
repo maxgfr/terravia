@@ -49,7 +49,7 @@ import { SceneCarte } from '../src/scenes/carte.ts';
 import { SceneFin } from '../src/scenes/fin.ts';
 import { SceneEncyclopedie } from '../src/scenes/encyclopedie.ts';
 import { MOVE_IDS, MOVES } from '../src/data/moves.ts';
-import { LANGUES } from '../src/i18n/index.ts';
+import { LANGUES, clesTextes, estCleConnue } from '../src/i18n/index.ts';
 import {
   entrerDansLaPartie,
   importerCreatureSeule,
@@ -126,7 +126,7 @@ function assetsSimules(): Assets {
 class EntreesSimulees implements Entrees {
   private maintenues = new Set<ActionJeu>();
   private pressions = new Set<ActionJeu>();
-  readonly tactile = false;
+  tactile = false;
 
   pointeur: Point | null = null;
   private clicPresse = false;
@@ -4115,5 +4115,33 @@ describe('rules a player can run into', () => {
       (document as unknown as Record<string, unknown>).createElement = original;
     }
     expect(banc.jeu.state.seedText).toBe('brume-3f7a');
+  });
+});
+
+describe('hints on a touch screen', () => {
+  const KEYS = /Escape|Enter\b|WASD|Échap|Entrée|ZQSD/;
+
+  it('name the on-screen buttons and not the keys of a keyboard', () => {
+    for (const langue of ['fr', 'en'] as const) {
+      const banc = creerBanc(langue);
+      const hints = clesTextes().filter((cle) => estCleConnue(`${cle}.tactile`));
+      expect(hints).toContain('didacticiel.3');
+      for (const cle of hints) {
+        banc.entrees.tactile = false;
+        const spoken = banc.jeu.t(cle);
+        banc.entrees.tactile = true;
+        expect(banc.jeu.t(cle), cle).not.toBe(spoken);
+        expect(banc.jeu.t(cle), cle).not.toMatch(KEYS);
+      }
+    }
+  });
+
+  it('fit the title screen', () => {
+    const banc = creerBanc('fr');
+    banc.entrees.tactile = true;
+    banc.jeu.pousser(new SceneTitre('silex-0001'));
+    banc.trame();
+    expect(textesDessines).toContain('A, ou touchez : parler, choisir');
+    expect(debordements).toEqual([]);
   });
 });

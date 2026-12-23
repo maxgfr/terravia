@@ -14,7 +14,7 @@ import { ITEMS, type ItemId } from '../data/items.ts';
 import { TALENTS, type TalentId } from '../data/talents.ts';
 import { TYPE_NAMES, type ElementType } from '../data/types.ts';
 import { STAT_NAMES, STATUS_NAMES, stageMultiplier, type StatKey } from '../data/stats.ts';
-import { LANGUES, traduire, type CleTexte, type Langue, type Params } from '../i18n/index.ts';
+import { LANGUES, estCleConnue, traduire, type CleTexte, type Langue, type Params } from '../i18n/index.ts';
 import { appliquerLangueAuDocument } from '../i18n/preference.ts';
 import { BoiteDialogue } from '../ui/dialogue.ts';
 import type { Peintre } from '../ui/draw.ts';
@@ -193,7 +193,11 @@ export class Jeu {
   }
 
   t(cle: CleTexte, params?: Params): string {
-    return traduire(this.langue, cle, params);
+    // « Escape » and « Enter » mean nothing to a player holding a phone: a text that names a
+    // key has a version that names the touch button instead.
+    const touch = `${cle}.tactile`;
+    const lue = this.entrees.tactile && estCleConnue(touch) ? touch : cle;
+    return traduire(this.langue, lue, params);
   }
 
   /**
