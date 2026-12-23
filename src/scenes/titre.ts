@@ -23,8 +23,11 @@ import { entrerDansLaPartie, traiterImport } from './partie.ts';
 
 type Ecran = 'accueil' | 'seed' | 'starter';
 
-/** The rows of the seed screen, in the order they are drawn. */
-const OPTIONS_SEED = ['titre.autreSeed', 'titre.commencer', 'titre.saisirSeed'] as const satisfies readonly CleTexte[];
+/**
+ * The rows of the seed screen, in the order they are drawn. The cursor starts on the first one:
+ * pressing A again and again has to start the game, not roll seed after seed.
+ */
+const OPTIONS_SEED = ['titre.commencer', 'titre.autreSeed', 'titre.saisirSeed'] as const satisfies readonly CleTexte[];
 
 export class SceneTitre implements Scene {
   readonly nom = 'titre';

@@ -312,8 +312,7 @@ describe('écran-titre', () => {
     banc.jeu.pousser(new SceneTitre('brume-3f7a'));
 
     await banc.agir('valider', 2); // Nouvelle partie → écran de seed
-    await banc.agir('sud', 2); // aller sur « Commencer »
-    await banc.agir('valider', 2); // → choix du starter
+    await banc.agir('valider', 2); // « Commencer » est déjà visé → choix du starter
 
     const dessine = (): string => {
       textesDessines = [];
@@ -335,8 +334,7 @@ describe('écran-titre', () => {
     banc.jeu.pousser(new SceneTitre('brume-3f7a'));
 
     await banc.agir('valider', 2); // Nouvelle partie → écran de seed
-    await banc.agir('sud', 2); // aller sur « Commencer »
-    await banc.agir('valider', 2); // → choix du starter
+    await banc.agir('valider', 2); // « Commencer » est déjà visé → choix du starter
     await banc.agir('valider', 2); // choisir le premier starter → question de confirmation
     // La première pression achève le défilement du texte, la seconde valide « Oui ».
     await banc.agir('valider', 4);
@@ -502,7 +500,6 @@ describe('aucun texte ne sort du cadre', () => {
     banc.trame(); // accueil
     await banc.agir('valider', 3); // écran de seed
     banc.trame();
-    await banc.agir('sud', 2);
     await banc.agir('valider', 3); // choix du starter
     banc.trame();
     return debordements;
@@ -2437,6 +2434,17 @@ describe('fin de partie', () => {
     banc.trame();
     // La pile est remplacée : le monde d'avant n'est plus dessous.
     expect(banc.jeu.sommet?.nom).toBe('titre');
+
+    // « New game » offers another world, not the one that was just finished: that one is « Continue ».
+    if (lireSauvegardeLocale() !== null) {
+      banc.entrees.presser('sud');
+      banc.trame();
+    }
+    banc.entrees.presser('valider');
+    textesDessines = [];
+    for (let i = 0; i < 3; i++) banc.trame();
+    expect(textesDessines.join(' ')).toContain(banc.jeu.t('titre.autreSeed'));
+    expect(textesDessines).not.toContain(banc.jeu.state.seedText);
   });
 
   it('tient dans le cadre dans les deux langues', () => {
@@ -3204,12 +3212,12 @@ describe('pointeur', () => {
     // Sans sauvegarde, « Nouvelle partie » est la première entrée, dessinée à y = 70.
     await cliquer(VIRTUAL_WIDTH / 2, 72);
 
-    // L'écran de seed empile ses deux options sous un texte de hauteur variable : le
+    // L'écran de seed empile ses options sous un texte de hauteur variable : le
     // test refait la mesure, et le clic ne tombe juste que si les deux concordent.
     const hauteurTexte =
       banc.jeu.peintre.decouper(banc.jeu.t('titre.seedLibre'), VIRTUAL_WIDTH - 60).length *
       banc.jeu.peintre.hauteurLigne;
-    await cliquer(VIRTUAL_WIDTH / 2, 94 + hauteurTexte + 14); // « Commencer »
+    await cliquer(VIRTUAL_WIDTH / 2, 94 + hauteurTexte); // « Commencer »
 
     // La troisième carte de starter, dessinée à x = 24 + 2 × 96.
     await cliquer(24 + 2 * 96 + 30, 100);
@@ -4042,8 +4050,7 @@ describe('rules a player can run into', () => {
     banc.jeu.pousser(new SceneTitre('brume-3f7a'));
     await banc.agir('sud', 2); // New game
     await banc.agir('valider', 2);
-    await banc.agir('sud', 2); // Begin
-    await banc.agir('valider', 2);
+    await banc.agir('valider', 2); // Begin
     await banc.agir('valider', 2); // the first starter
     expect(line(banc)).toContain('will be replaced');
     await banc.agir('valider', 1); // reveal

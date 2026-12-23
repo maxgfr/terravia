@@ -10,6 +10,7 @@
  * repartir sur une autre seed.
  */
 
+import { makeSeedText } from '../core/rng.ts';
 import { VIRTUAL_HEIGHT, VIRTUAL_WIDTH } from '../core/viewport.ts';
 import type { Jeu, Scene } from '../game/jeu.ts';
 import {
@@ -60,7 +61,7 @@ export class SceneFin implements Scene {
     }
     // Une autre seed, c'est une autre aventure — la partie en cours reste dans la
     // sauvegarde locale, et « Continuer » la retrouvera.
-    jeu.remplacer(new SceneTitre(jeu.state.seedText));
+    jeu.remplacer(new SceneTitre(makeSeedText(jeu.rng.next())));
   }
 
   dessiner(jeu: Jeu): void {
