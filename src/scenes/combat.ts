@@ -1083,13 +1083,13 @@ export class SceneCombat implements Scene {
     );
 
     this.dessinerJauge(jeu, this.adversaire, 8, 10, false, this.pvAffiches.adversaire);
-    this.dessinerJauge(jeu, this.creatureJoueur, VIRTUAL_WIDTH - 130, utile - 56, true, this.pvAffiches.joueur);
+    this.dessinerJauge(jeu, this.creatureJoueur, VIRTUAL_WIDTH - 130, utile - 61, true, this.pvAffiches.joueur);
 
     // Les étages se posent, se lisent dans chaque calcul, et ne se voyaient nulle part :
     // lancer Aiguisage deux fois ne laissait aucune trace à l'écran, et le joueur ne
     // pouvait ni constater son propre travail ni comprendre pourquoi il encaissait plus.
     this.dessinerEtages(jeu, this.state.adversaire, 8, 46);
-    this.dessinerEtages(jeu, this.state.joueur, VIRTUAL_WIDTH - 130, utile - 14);
+    this.dessinerEtages(jeu, this.state.joueur, VIRTUAL_WIDTH - 130, utile - 19);
 
     if (!jeu.dialogue.actif && !this.attente) this.dessinerMenu(jeu);
     jeu.dialogue.dessiner();

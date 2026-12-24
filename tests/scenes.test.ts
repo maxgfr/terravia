@@ -3816,6 +3816,25 @@ describe('étages de statistique à l’écran', () => {
     expect(textesDessines, 'la hausse du joueur').toContain(`${STAT_NAMES.attaque.court} +50%`);
     expect(textesDessines, 'la baisse de l’adversaire').toContain(`${STAT_NAMES.defense.court} -50%`);
     expect(debordements, 'la ligne d’étages déborde').toEqual([]);
+
+    // The message box sits a little higher than the menu: it used to cover half of the line.
+    const line = `${STAT_NAMES.attaque.court} +50%`;
+    let bottom = 0;
+    let boxTop = 0;
+    const { texte, panneau } = banc.jeu.peintre;
+    banc.jeu.peintre.texte = (content, x, y, options) => {
+      if (content === line) bottom = y + banc.jeu.peintre.hauteurLigne;
+      texte.call(banc.jeu.peintre, content, x, y, options);
+    };
+    banc.jeu.peintre.panneau = (x, y, width, height) => {
+      boxTop = y;
+      panneau.call(banc.jeu.peintre, x, y, width, height);
+    };
+    banc.jeu.dialogue.dire('A message');
+    banc.trame();
+    expect(bottom).toBeGreaterThan(0);
+    expect(boxTop, 'the box is drawn last').toBeGreaterThan(VIRTUAL_HEIGHT / 2);
+    expect(bottom, 'the message box covers the line').toBeLessThanOrEqual(boxTop);
   });
 });
 
