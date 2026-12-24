@@ -195,6 +195,8 @@ export function apprendreAttaque(instance: CreatureInstance, move: MoveId, rempl
 export function evoluer(instance: CreatureInstance, vers: SpeciesId): CreatureInstance {
   const pvMaxAvant = pvMax(instance);
   const evolue: CreatureInstance = { ...instance, speciesId: vers };
+  // The rule a save is read with: without it, the talent changed at the next visit instead.
+  if (!SPECIES[vers].talents.includes(evolue.talentId)) evolue.talentId = SPECIES[vers].talents[0];
 
   // Trois évolutions changent de courbe de croissance — Harponaz (rapide) devient
   // Abyssarque (lent), et deux autres. L'expérience brute se relit alors plus bas sur la

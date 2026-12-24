@@ -7,7 +7,7 @@ import { makeRng } from '../src/core/rng.ts';
 function rendu(motif: MotifValidation, langue: Langue = 'fr'): string {
   return rendreMotif(langue, motif);
 }
-import { creerCreature, gagnerExperience } from '../src/game/creature.ts';
+import { creerCreature, evoluer, gagnerExperience } from '../src/game/creature.ts';
 import {
   accueillirCreature,
   acheter,
@@ -36,6 +36,7 @@ import {
   nomFichier,
 } from '../src/save/serialize.ts';
 import { validerPartie } from '../src/save/validate.ts';
+import { SPECIES, SPECIES_IDS } from '../src/data/species.ts';
 
 const HORODATAGE = '2026-08-07T12:00:00.000Z';
 
@@ -275,6 +276,26 @@ describe('refus des fichiers invalides', () => {
     const membre = resultat.valeur.state.equipe[0]!;
     expect(membre.pv).toBeLessThan(9000);
     expect(membre.pv).toBeGreaterThan(0);
+  });
+});
+
+describe('evolution', () => {
+  it('gives at once the talent the save will be read back with', () => {
+    for (const id of SPECIES_IDS) {
+      const evolution = SPECIES[id].evolution;
+      if (!evolution) continue;
+      for (const talentId of SPECIES[id].talents) {
+        const state = creerPartie('brume-3f7a', 'en');
+        const young = creerCreature(makeRng(3), {
+          uid: 'c1', speciesId: id, niveau: evolution.niveau, origine: 'brume-3f7a',
+        });
+        young.talentId = talentId;
+        state.equipe = [evoluer(young, evolution.vers)];
+        const loaded = chargerDepuisTexte(JSON.stringify(exporterPartie(state, HORODATAGE)));
+        if (!loaded.ok) throw new Error(loaded.raison.cle);
+        expect(loaded.valeur.state.equipe[0]!.talentId, `${id}, ${talentId}`).toBe(state.equipe[0]!.talentId);
+      }
+    }
   });
 });
 
