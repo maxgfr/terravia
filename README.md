@@ -3,6 +3,8 @@
 A creature-collecting RPG set in a procedurally generated world. It runs entirely in
 your browser — no server, no account, no install: **https://terravia.maxgfr.fr**
 
+[![Demo: a world grows from one word, a wild creature appears in the tall grass and joins the team](docs/demo.webp)](https://terravia.maxgfr.fr/)
+
 Every creature, type, move and region is original. Terravia borrows the genre, not the
 work of anyone else.
 
