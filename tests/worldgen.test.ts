@@ -9,6 +9,7 @@ import {
   biomeAvecEau,
   lireTuile,
   zonesAtteignables,
+  type Region,
 } from '../src/world/region.ts';
 import { REGIONS_MAX, REGIONS_MIN, creerMonde, planifierMonde } from '../src/world/worldgen.ts';
 import { TILES, triggersEncounter } from '../src/world/tiles.ts';
@@ -550,6 +551,53 @@ describe('génération des régions', () => {
     }
 
     expect(mondesAvecRebord, 'aucun monde ne pose de rebord').toBeGreaterThan(0);
+  });
+});
+
+describe('ledges', () => {
+  /** Walks with the rules of the game: one step at a time, ledges southwards, people in the way. */
+  function walk(region: Region, from: number): Set<number> {
+    const occupied = new Set(
+      region.entites.filter((e) => e.kind !== 'objet').map((e) => e.y * REGION_WIDTH + e.x),
+    );
+    const seen = new Set([from]);
+    const queue = [from];
+    while (queue.length > 0) {
+      const at = queue.pop()!;
+      const x = at % REGION_WIDTH;
+      const y = Math.floor(at / REGION_WIDTH);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const ledge = TILES[lireTuile(region, x + dx, y + dy)].ledge === 'sud';
+        if (ledge && dy !== 1) continue;
+        const toY = ledge ? y + 2 : y + dy;
+        const to = toY * REGION_WIDTH + x + dx;
+        if (TILES[lireTuile(region, x + dx, toY)].solid || (!ledge && occupied.has(to)) || seen.has(to)) continue;
+        seen.add(to);
+        queue.push(to);
+      }
+    }
+    return seen;
+  }
+
+  it('never drop the player where there is no way out', () => {
+    // The first four worlds each had such a hollow.
+    for (const seedText of ['x56', 'orage-1d4e', 'foudre-11f9', 'givre-6ab6', ...seeds(10)]) {
+      const monde = creerMonde(seedText);
+      for (let index = 0; index < monde.plans.length; index++) {
+        const region = monde.region(index);
+        const exits = region.sorties.map((sortie) => sortie.y * REGION_WIDTH + sortie.x);
+        const walked = walk(region, exits[0]!);
+        for (let y = 2; y < REGION_HEIGHT; y++) {
+          for (let x = 0; x < REGION_WIDTH; x++) {
+            if (lireTuile(region, x, y - 1) !== 'rebord') continue;
+            const jumped = (y - 2) * REGION_WIDTH + x;
+            if (!walked.has(jumped)) continue;
+            const reached = walk(region, y * REGION_WIDTH + x);
+            expect(exits.some((exit) => reached.has(exit)), `${seedText}, region ${index}, ${x},${y}`).toBe(true);
+          }
+        }
+      }
+    }
   });
 });
 

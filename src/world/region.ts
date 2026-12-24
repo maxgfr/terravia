@@ -1045,6 +1045,7 @@ function tenter(seed: number, plan: RegionPlan, tentative: number): Region | nul
     // inatteignable et bloque la progression si elle porte un objet : on régénère.
     if (!accessibleDepuis(atteignables, entite)) return null;
   }
+  openDeadEnds(tiles, palette.sol, entites, sorties, departValide);
 
   return {
     index: plan.index,
@@ -1061,6 +1062,65 @@ function tenter(seed: number, plan: RegionPlan, tentative: number): Region | nul
     sorties,
     entites,
   };
+}
+
+/**
+ * Flattens the ledges that drop the player into a hollow with no way out.
+ *
+ * A ledge is only jumped southwards, and the check above only looks at the exits: a pocket below
+ * a ledge kept whoever jumped into it for good. The ledge becomes plain ground rather than the
+ * region being drawn again: every place stays where the saved games know it, and a player already
+ * trapped walks out.
+ */
+function openDeadEnds(
+  tiles: Uint8Array,
+  ground: TileId,
+  entites: readonly Entite[],
+  sorties: readonly Sortie[],
+  depart: Position,
+): void {
+  const key = (x: number, y: number): number => y * REGION_WIDTH + x;
+  const occupied = new Set(entites.filter((e) => e.kind !== 'objet').map((e) => key(e.x, e.y)));
+  const exits = sorties.map((sortie) => key(sortie.x, sortie.y));
+
+  for (;;) {
+    // Everywhere the player can stand, and from where each place is entered.
+    const enteredFrom = new Map<number, number[]>();
+    const ledgeInto = new Map<number, number>();
+    const seen = new Set([key(depart.x, depart.y), ...exits]);
+    const queue = [...seen];
+    while (queue.length > 0) {
+      const from = queue.pop()!;
+      const x = from % REGION_WIDTH;
+      const y = Math.floor(from / REGION_WIDTH);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        let to = key(x + dx, y + dy);
+        if (TILES[lire(tiles, x + dx, y + dy)].ledge === 'sud') {
+          if (dy !== 1 || !marchable(tiles, x, y + 2)) continue;
+          ledgeInto.set(key(x, y + 2), to);
+          to = key(x, y + 2);
+        } else if (!marchable(tiles, x + dx, y + dy) || occupied.has(to)) continue;
+        enteredFrom.set(to, [...(enteredFrom.get(to) ?? []), from]);
+        if (seen.has(to)) continue;
+        seen.add(to);
+        queue.push(to);
+      }
+    }
+
+    const safe = new Set(exits);
+    const back = [...exits];
+    while (back.length > 0) {
+      for (const from of enteredFrom.get(back.pop()!) ?? []) {
+        if (safe.has(from)) continue;
+        safe.add(from);
+        back.push(from);
+      }
+    }
+
+    const traps = [...ledgeInto].filter(([landing]) => !safe.has(landing));
+    if (traps.length === 0) return;
+    for (const [, ledge] of traps) tiles[ledge] = tileIndex(ground);
+  }
 }
 
 /** Vrai si la case, ou l'une de ses voisines orthogonales, est atteignable. */
