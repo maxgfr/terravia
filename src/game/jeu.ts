@@ -42,8 +42,9 @@ export interface Scene {
    * ce qu'elle est seule à connaître. Le combat s'en sert pour enregistrer l'échange en
    * cours, si bien qu'une sauvegarde déclenchée à n'importe quel instant — l'écriture
    * périodique, la fermeture de l'onglet — le capte tel qu'il est.
+   * `false` means that this instant cannot be written: the previous save is the one to keep.
    */
-  avantSauvegarde?(jeu: Jeu): void;
+  avantSauvegarde?(jeu: Jeu): boolean;
   /** Une scène opaque dispense de dessiner celles du dessous. */
   readonly opaque?: boolean;
 }
@@ -315,13 +316,15 @@ export class Jeu {
    * vide ». L'écrire effacerait la précédente et rendrait « Continuer » inutilisable. Le
    * cas se produit vraiment : entre le choix de la seed et celui du starter, l'état est
    * une partie neuve à équipe vide, et fermer l'onglet là détruisait l'ancienne.
+   *
+   * An open screen can also refuse, in the middle of something a save cannot hold.
    */
   documentDePartie(): SaveFile | null {
     if (this.state.equipe.length === 0) return null;
     // Toute la pile est consultée, pas seulement son sommet : un écran ouvert par-dessus
     // un combat — l'encyclopédie, par exemple — le laisse plus bas dans la pile, et c'est
     // lui qui a quelque chose à déposer.
-    for (const scene of this.pile) scene.avantSauvegarde?.(this);
+    for (const scene of this.pile) if (scene.avantSauvegarde?.(this) === false) return null;
     return exporterPartie(this.state, new Date().toISOString());
   }
 

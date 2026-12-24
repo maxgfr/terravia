@@ -4197,3 +4197,96 @@ describe('hints on a touch screen', () => {
     expect(debordements).toEqual([]);
   });
 });
+
+describe('a page closed at the end of a battle', () => {
+  const RIVAL = 'r0-dresseur-0';
+
+  /** One creature against one, both of our choosing; the overworld is underneath. */
+  function battle(foe: { niveau: number; pv: number; statut?: 'sommeil' }, champion: boolean): Banc {
+    const banc = creerBanc('en');
+    const { state } = banc.jeu;
+    const make = (uid: string, speciesId: 'mulotin' | 'plumelle', niveau: number) =>
+      creerCreature(makeRng(41), { uid, speciesId, niveau, origine: 'brume-3f7a' });
+    accueillirCreature(state, make(prochainIdentifiant(state), 'mulotin', 25));
+    const rival = make('foe', 'plumelle', foe.niveau);
+    rival.pv = foe.pv;
+    rival.statut = foe.statut ?? null;
+    rival.sommeil = foe.statut ? 7 : 0;
+    banc.jeu.pousser(new SceneOverworld());
+    banc.jeu.dialogue.vider();
+    const dresseur = {
+      kind: 'dresseur', id: RIVAL, x: 1, y: 1, sprite: 'dresseur', dialogue: '', dialogueVaincu: '',
+      equipe: [], recompense: 500, vision: 1, regard: 'sud',
+    } as const;
+    banc.jeu.pousser(
+      new SceneCombat(
+        champion
+          ? { genre: 'dresseur', adversaires: [rival], dresseur }
+          : { genre: 'sauvage', adversaires: [rival] },
+      ),
+    );
+    return banc;
+  }
+
+  /** Presses A until this text is on screen, then closes the page and reads the save again. */
+  async function closeOn(banc: Banc, text: string) {
+    const drawn = (): string => {
+      textesDessines = [];
+      banc.trame();
+      return textesDessines.join(' ');
+    };
+    for (let i = 0; i < 600 && !drawn().includes(text); i++) {
+      banc.entrees.presser('valider');
+      await banc.trameAsync();
+    }
+    expect(drawn(), 'the page is closed on the right line').toContain(text);
+    banc.jeu.sauvegarderLocalement();
+    const loaded = chargerDepuisTexte(lireSauvegardeLocale()!);
+    if (!loaded.ok) throw new Error(loaded.raison.cle);
+    expect(loaded.valeur.avertissements).toEqual([]);
+    return loaded.valeur.state;
+  }
+
+  it('keeps the battle until the reward is given', async () => {
+    const banc = battle({ niveau: 2, pv: 1 }, true);
+    const state = await closeOn(banc, 'out of the fight');
+    expect(state.combat?.dresseurId).toBe(RIVAL);
+    expect(state.combat?.adversaires[0]!.pv).toBe(1);
+    expect(state.joueur.pieces).toBe(800);
+  });
+
+  it('keeps the reward once it is given', async () => {
+    const banc = battle({ niveau: 2, pv: 1 }, true);
+    const state = await closeOn(banc, '500');
+    expect(state.combat).toBeNull();
+    expect(state.joueur.pieces).toBe(1300);
+    expect(state.progression.dresseursVaincus).toContain(RIVAL);
+  });
+
+  it('keeps the creature that was just caught', async () => {
+    const banc = battle({ niveau: 2, pv: 1, statut: 'sommeil' }, false);
+    banc.jeu.state.inventaire = { prismeRoyal: 1 };
+    (banc.jeu as { rng: unknown }).rng = { ...makeRng(1), int: () => 0 };
+    const openBag = async (): Promise<void> => {
+      while (banc.jeu.dialogue.actif) await banc.agir('valider', 1);
+      await banc.agir('est', 1);
+      await banc.agir('valider', 1);
+    };
+    await openBag();
+    const state = await closeOn(banc, 'sealed in');
+    expect(state.equipe.map((membre) => membre.speciesId)).toEqual(['mulotin', 'plumelle']);
+    expect(state.inventaire.prismeRoyal).toBeUndefined();
+    expect(state.combat).toBeNull();
+  });
+
+  it('asks again which move to forget', async () => {
+    const banc = battle({ niveau: 2, pv: 1 }, false);
+    const mine = banc.jeu.state.equipe[0]!;
+    mine.moves = (['ruade', 'cri', 'pisteRapide', 'chargeLourde'] as const).map((id) => ({ id, pp: 20 }));
+    mine.xp = experienceForLevel(26, SPECIES.mulotin.croissance) - 1;
+    banc.jeu.sauvegarderLocalement();
+    const state = await closeOn(banc, banc.jeu.t('combat.renoncer'));
+    expect(state.equipe[0]!.niveau).toBe(25);
+    expect(state.combat?.adversaires[0]!.pv).toBe(1);
+  });
+});

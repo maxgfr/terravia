@@ -93,6 +93,10 @@ export class SceneCombat implements Scene {
   private changementGratuit = false;
   /** Un adversaire frais vient d'entrer : proposer le changement dès la file vidée. */
   private changementOffert = false;
+  /** The battle is over and all it gave has been handed out; only the talking is left. */
+  private settled = false;
+  /** The player is asked which move to forget: the new one is in no save yet. */
+  private choosingMove = false;
 
   // ── Animation ──────────────────────────────────────────────────────────────
   // Purement décorative : rien ici ne touche à l'état du combat, qui est déjà résolu
@@ -169,9 +173,22 @@ export class SceneCombat implements Scene {
    * Un remplacement en attente compte comme un combat en cours : le joueur est devant le
    * menu d'équipe, sa créature à terre, et fermer l'onglet là ne doit pas lui faire
    * perdre la rencontre. `enregistrer` sait quoi écrire dans ce cas.
+   *
+   * Between the blow that ends a fight and its rewards, there is nothing sound to write: the
+   * opponent is down and nothing is won yet. The save written when the turn began stays, and
+   * the player only has that turn to play again.
    */
-  avantSauvegarde(jeu: Jeu): void {
-    if (this.state.issue === null || this.remplacementForce) this.enregistrer(jeu, false);
+  avantSauvegarde(jeu: Jeu): boolean {
+    if (this.settled) return true;
+    if (this.choosingMove || (this.state.issue !== null && !this.remplacementForce)) return false;
+    this.enregistrer(jeu, false);
+    return true;
+  }
+
+  /** The outcome is in the game: from here on, a save holds it and no battle. */
+  private settle(jeu: Jeu): void {
+    this.settled = true;
+    jeu.state.combat = null;
   }
 
   /**
@@ -626,6 +643,7 @@ export class SceneCombat implements Scene {
     this.allerAu('racine');
     const choixAdverse = choisirAttaque(this.state.adversaire, this.state.joueur, this.niveauIA, jeu.rng);
     const evenements = resoudreTour(this.state, action, choixAdverse, jeu.rng);
+    if (this.state.issue === 'capture') this.capturer(jeu);
     this.jouer(jeu, [...avant, ...evenements]);
   }
 
@@ -802,10 +820,8 @@ export class SceneCombat implements Scene {
         }
         return;
       case 'fuite':
-        jeu.retirer();
-        return;
       case 'capture':
-        this.capturer(jeu);
+        jeu.retirer();
         return;
       case 'adversaireKo':
         this.adversaireVaincu(jeu);
@@ -816,12 +832,12 @@ export class SceneCombat implements Scene {
     }
   }
 
+  /** Before the capture is told: closing the page on the good news lost creature and prism. */
   private capturer(jeu: Jeu): void {
     const capturee = this.adversaire;
     const nouveau: CreatureInstance = { ...capturee, uid: prochainIdentifiant(jeu.state) };
     accueillirCreature(jeu.state, nouveau);
-    // L'écriture a lieu dans `quitter`, une fois le combat retiré de la partie.
-    jeu.dialogue.puis(() => jeu.retirer());
+    this.settle(jeu);
   }
 
   private adversaireVaincu(jeu: Jeu): void {
@@ -955,7 +971,10 @@ export class SceneCombat implements Scene {
     apres: () => void,
   ): void {
     const attaque = aChoisir.shift();
+    this.choosingMove = attaque !== undefined;
     if (!attaque) {
+      // With another opponent already in, the battle goes on; otherwise all is handed out.
+      if (this.state.issue !== null) this.settle(jeu);
       jeu.dialogue.puis(apres);
       return;
     }
