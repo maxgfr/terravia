@@ -205,13 +205,15 @@ export class SceneCombat implements Scene {
       jeu.state.equipe[this.indexJoueur]!.pv > 0
         ? this.indexJoueur
         : jeu.state.equipe.findIndex((membre) => membre.pv > 0);
+    const mien = jeu.state.equipe[Math.max(0, debout)]!;
     jeu.state.combat = {
       genre: this.rencontre.genre,
       adversaires: this.rencontre.adversaires,
       dresseurId: this.rencontre.dresseur?.id ?? null,
       indexJoueur: Math.max(0, debout),
       indexAdverse: this.indexAdverse,
-      etagesJoueur: { ...this.state.joueur.etages },
+      // The stages belong to the one that fell: its replacement comes in without them.
+      etagesJoueur: debout === this.indexJoueur ? { ...this.state.joueur.etages } : creerCombattant(mien).etages,
       etagesAdverse: { ...this.state.adversaire.etages },
       tour: this.state.tour,
       tentativesFuite: this.state.tentativesFuite,

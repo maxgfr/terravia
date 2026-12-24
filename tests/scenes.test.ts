@@ -3498,6 +3498,20 @@ describe('remplacement au K.O.', () => {
     const index = document!.combat?.indexJoueur ?? 0;
     expect(banc.jeu.state.equipe[index]!.pv, 'la sauvegarde désigne une créature debout').toBeGreaterThan(0);
   });
+
+  it('does not hand the stages of the fallen creature to the one saved in its place', () => {
+    const banc = bancContreDresseur(3);
+    const scene = banc.jeu.sommet as unknown as { state: { joueur: { etages: Record<string, number> } } };
+    scene.state.joueur.etages['attaque'] = -2;
+    abattreActive(banc, 0);
+    for (let i = 0; i < 120 && banc.jeu.dialogue.actif; i++) {
+      banc.entrees.presser('annuler');
+      banc.trame();
+    }
+    const combat = banc.jeu.documentDePartie()!.combat!;
+    expect(combat.indexJoueur).toBeGreaterThan(0);
+    expect(combat.etagesJoueur.attaque).toBe(0);
+  });
 });
 
 /**
